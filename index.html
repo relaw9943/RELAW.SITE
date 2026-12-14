@@ -541,6 +541,18 @@ tr.r:hover td{background:#f8f9fc}
   #tab-hopdong .panel{padding:12px}
   #tab-hopdong .stage{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .dd-layout-grid{grid-template-columns:1fr!important}
+  /* Mobile Relaw Builder table & add bar */
+  .ai-build-table,.ai-build-table tbody{display:block;width:100%}
+  .ai-build-table thead,.ai-build-table tfoot{display:none}
+  .ai-build-table tbody{display:flex;flex-direction:column;gap:10px}
+  .ai-build-table tr{
+    display:flex;flex-direction:column;gap:6px;
+    padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);
+  }
+  .ai-build-table tr td{display:block;width:100%!important;padding:0!important;border:0!important;text-align:left!important}
+  #aiAddRowBar{flex-direction:column;align-items:stretch!important}
+  #aiAddCat,#aiAddSearch,#aiAddPick,#btnAiAddItem{width:100%!important;max-width:100%!important;min-width:0!important}
 }
 @media print{
   @page{size:A4;margin:0}
@@ -15001,8 +15013,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     }).join('');
 
     $('#aiBuildTotal').textContent = fmt(total);
-    $('#kpiBuildPrice').textContent = fmt(total);
-    $('#kpiBuildCount').textContent = `${CURRENT_BUILD.filter(s => s.chosen).length} sản phẩm đang chọn`;
+    if ($('#kpiBuildPrice')) $('#kpiBuildPrice').textContent = fmt(total);
+    if ($('#kpiBuildCount')) $('#kpiBuildCount').textContent = `${CURRENT_BUILD.filter(s => s.chosen).length} sản phẩm đang chọn`;
+    if (window.NSL_DASHBOARD_REFRESH) window.NSL_DASHBOARD_REFRESH();
 
     const applyRowSearch = (slotIdx, queryText) => {
       const slot = CURRENT_BUILD[slotIdx];
@@ -15953,8 +15966,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     $('#aiResult').classList.remove('on');
     $('#btnAiClear').style.display = 'none';
     $('#btnAiReroll').style.display = 'none';
-    $('#kpiBuildPrice').textContent = '0đ';
-    $('#kpiBuildCount').textContent = 'Chưa tạo cấu hình';
+    if ($('#kpiBuildPrice')) $('#kpiBuildPrice').textContent = '0đ';
+    if ($('#kpiBuildCount')) $('#kpiBuildCount').textContent = 'Chưa tạo cấu hình';
+    if (window.NSL_DASHBOARD_REFRESH) window.NSL_DASHBOARD_REFRESH();
   };
 
   function copyTextToClipboard(text) {
