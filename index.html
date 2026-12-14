@@ -513,13 +513,13 @@ tr.r:hover td{background:#f8f9fc}
   .ai-mode-btn{white-space:nowrap!important}
 }
 @media print{
-  @page{size:A4;margin:18mm 20mm}
+  @page{size:A4;margin:0}
   html,body{height:auto!important;background:#fff!important;display:block!important}
   .app-nav,.app-sidebar,.app-topbar,.hd-top,#tab-hopdong .panel,#tab-hopdong .banner,#tab-tonkho,.cart{display:none!important}
   #tab-hopdong{display:block!important;height:auto!important;overflow:visible!important;background:#fff!important}
   #tab-hopdong .hd-wrap,#tab-hopdong .hd-layout{display:block;height:auto}
   #tab-hopdong .stage{padding:0;overflow:visible;background:#fff!important}
-  #tab-hopdong .paper{box-shadow:none;margin:0;padding:0;width:auto;min-height:0;border-radius:0}
+  #tab-hopdong .paper{box-shadow:none;margin:0;padding:18mm 20mm!important;width:auto;min-height:0;border-radius:0}
 }
 </style>
 </head>
@@ -1049,9 +1049,37 @@ tr.r:hover td{background:#f8f9fc}
   </div>
   <input id="pfNameIn" type="text" placeholder="Tên hiển thị..." style="width:100%;font-size:12.5px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:6px">
   <input id="pfRoleIn" type="text" placeholder="Chức vụ / Chi nhánh..." style="width:100%;font-size:12.5px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px">
-  <div style="display:flex;gap:6px;justify-content:flex-end">
-    <button type="button" class="sm" id="pfClose">Đóng</button>
-    <button type="button" class="sm ac" id="pfSave">Lưu</button>
+  <div style="display:flex;gap:6px;justify-content:space-between;align-items:center">
+    <button type="button" class="sm" id="pfLogout" style="color:#dc2626;border-color:rgba(220,38,38,0.35);background:#fef2f2">🚪 Đăng xuất</button>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="sm" id="pfClose">Đóng</button>
+      <button type="button" class="sm ac" id="pfSave">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div id="loginOverlay" style="display:none;position:fixed;inset:0;z-index:500;background:#f3f4f8;align-items:center;justify-content:center;padding:16px">
+  <div style="width:min(390px,100%);background:#fff;border:1px solid #e4e7ef;border-radius:22px;padding:24px;box-shadow:0 20px 50px rgba(17,18,22,0.12)">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div style="width:44px;height:44px;border-radius:14px;background:#111216;color:#d8fa38;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px">RL</div>
+      <div>
+        <div style="font-size:17px;font-weight:800;color:#111216">RelawAi • Đăng nhập</div>
+        <div style="font-size:12px;color:#64748b">Hệ thống Tồn Kho, Relaw Builder &amp; Báo Giá</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <label style="font-size:12.5px;font-weight:600;color:#334155">Tài khoản
+        <input id="loginUser" type="text" autocomplete="username" placeholder="Nhập username (VD: admin, sale1)" style="width:100%;margin-top:4px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#f8f9fc">
+      </label>
+      <label style="font-size:12.5px;font-weight:600;color:#334155">Mật khẩu
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." style="width:100%;margin-top:4px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#f8f9fc">
+      </label>
+      <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#475569;cursor:pointer">
+        <input id="loginRemember" type="checkbox" checked> Ghi nhớ đăng nhập trên thiết bị này
+      </label>
+      <div id="loginErr" style="display:none;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-size:12.5px;font-weight:600"></div>
+      <button type="button" id="btnLoginSubmit" class="btn ac" style="width:100%;padding:11px;font-size:14px;font-weight:700;border-radius:12px;margin-top:2px">Đăng nhập</button>
+    </div>
   </div>
 </div>
 
@@ -1084,6 +1112,11 @@ tr.r:hover td{background:#f8f9fc}
         <label style="font-size:12px;color:#475569">Tên người lập (cuối trang)<input id="qpSaleName" type="text" placeholder="VD: 02O7C Phạm Minh Tâm" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px"></label>
         <hr style="border:0;border-top:1px solid #e4e7ef;margin:4px 0">
         <label style="font-size:12px;color:#c2410c;font-weight:700">Chiết khấu / Giảm giá tổng (VNĐ)<input id="qpGlobalCk" type="number" min="0" step="10000" value="0" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #fdba74;border-radius:8px;font-size:13px;font-weight:700;color:#c2410c;background:#fff7ed"></label>
+        <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #e4e7ef">
+          <div style="font-size:12px;font-weight:700;color:#111216">Đóng dấu mộc lên báo giá:</div>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#334155;cursor:pointer"><input type="checkbox" id="qpStampRound"> Đóng dấu tròn (Thủ trưởng đơn vị)</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#334155;cursor:pointer"><input type="checkbox" id="qpStampMst"> Đóng dấu vuông MST</label>
+        </div>
         <div style="font-size:11.5px;color:#64748b">Bạn cũng có thể nhập giảm giá <b>CK</b> riêng từng dòng ngay trên bảng xem trước.</div>
       </div>
       <div class="qp-stage" id="qpStage">
@@ -15606,6 +15639,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const salePhone = getVal('qpSalePhone');
       const saleName = getVal('qpSaleName');
       const globalCk = Math.max(0, parseFloat(getVal('qpGlobalCk')) || 0);
+      const useRoundStamp = !!byId('qpStampRound')?.checked;
+      const useMstStamp = !!byId('qpStampMst')?.checked;
+      const stamps = window.NSL_STAMPS || {};
 
       let totalQty = 0;
       let sumItems = 0;
@@ -15654,6 +15690,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
             <td style="width:45%;vertical-align:top">
               ${logoSrc ? `<img src="${logoSrc}" style="height:44px;display:block;margin-bottom:4px" alt="STAR">` : '<b style="font-size:20px;color:#d92d20">STAR</b>'}
               ${salePhone ? `<div style="font-weight:700;font-size:12px">${esc(salePhone)}</div>` : ''}
+              ${useMstStamp && stamps.mst ? `<img src="${stamps.mst}" style="height:46px;display:block;margin-top:4px;opacity:0.92" alt="Dấu MST">` : ''}
             </td>
             <td style="width:55%;text-align:center;vertical-align:top">
               <div style="font-size:18px;font-weight:700;letter-spacing:.3px">BẢNG BÁO GIÁ NGÔI SAO</div>
@@ -15708,9 +15745,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         <div style="margin-top:8px;font-size:12px"><i>Bằng chữ: <b>${esc(toWords(finalTotal))}</b></i></div>
         <table style="width:100%;border-collapse:collapse;margin-top:18px;text-align:center;font-size:12px">
           <tr>
-            <td style="width:33%"><b>Thủ trưởng đơn vị</b><br><i>(Ký và ghi rõ họ tên)</i></td>
-            <td style="width:33%"><b>Người giao hàng</b><br><i>(Ký và ghi rõ họ tên)</i></td>
-            <td style="width:34%"><b>(Kiểm tra và ký nhận)</b><br><i>(Kiểm tra và ký nhận)</i></td>
+            <td style="width:33%;vertical-align:top"><b>Thủ trưởng đơn vị</b><br><i>(Ký và ghi rõ họ tên)</i>${useRoundStamp && stamps.round ? `<img src="${stamps.round}" style="height:92px;display:block;margin:6px auto 0;opacity:0.92" alt="Dấu tròn">` : ''}</td>
+            <td style="width:33%;vertical-align:top"><b>Người giao hàng</b><br><i>(Ký và ghi rõ họ tên)</i></td>
+            <td style="width:34%;vertical-align:top"><b>(Kiểm tra và ký nhận)</b><br><i>(Kiểm tra và ký nhận)</i></td>
           </tr>
         </table>
         ${saleName ? `<div style="text-align:center;margin-top:34px;font-size:12px;font-weight:600">${esc(saleName)}</div>` : ''}
@@ -15765,6 +15802,34 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       return '7SO6' + md + String(st.seq).padStart(4, '0');
     };
     const bumpQuoteSeq = () => {
+      const curSo = getVal('qpSoPhieu') || getNextQuoteCode();
+      const rows = CURRENT_BUILD.filter(s => s.chosen);
+      const globalCk = Math.max(0, parseFloat(getVal('qpGlobalCk')) || 0);
+      let rowCkSum = 0, sumItems = 0;
+      const skuList = [];
+      rows.forEach(s => {
+        const q = Math.max(1, parseInt(s.qty, 10) || 1);
+        const rc = Math.max(0, parseFloat(s._rowCk || 0) || 0);
+        rowCkSum += rc;
+        sumItems += Math.max(0, Math.round(s.chosen.gia || 0) * q - rc);
+        skuList.push(q > 1 ? `${s.chosen.ma} x${q}` : s.chosen.ma);
+      });
+      const finalTotal = Math.max(0, sumItems - globalCk);
+      const totalCk = rowCkSum + globalCk;
+      if (window.NSL_CALL_GAS) {
+        const u = window.NSL_AUTH_USER || {};
+        window.NSL_CALL_GAS({
+          action: 'logQuote',
+          soPhieu: curSo,
+          nguoiTao: u.hoTen || u.username || getVal('qpSaleName') || 'Sale',
+          chiNhanh: PREFERRED_BRANCH || u.chiNhanh || 'Tất cả kho',
+          khachHang: getVal('qpKhach') || 'Khách lẻ',
+          tongTien: finalTotal,
+          chietKhau: totalCk,
+          danhSachSKU: skuList.join(', ')
+        }).catch(() => {});
+      }
+
       const md = getDayCode();
       let seq = 1;
       try {
@@ -15808,11 +15873,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const el = byId(id);
       if (el) el.addEventListener('input', renderQuotePreview);
     });
+    ['qpStampRound', 'qpStampMst'].forEach(id => {
+      const el = byId(id);
+      if (el) el.addEventListener('change', renderQuotePreview);
+    });
 
     byId('btnQuotePrint').onclick = () => {
       const w = window.open('', '_blank', 'width=960,height=780');
       if (!w) { alert('Trình duyệt đang chặn cửa sổ in popup.'); return; }
-      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bảng Báo Giá Ngôi Sao</title><style>@page{size:A4;margin:12mm}body{font-family:"Times New Roman",Arial,sans-serif;margin:0;color:#000}table{border-collapse:collapse}</style></head><body>${buildQuoteHtml(true)}</body></html>`);
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bảng Báo Giá Ngôi Sao</title><style>@page{size:A4;margin:0}body{font-family:"Times New Roman",Arial,sans-serif;margin:0;padding:12mm 14mm;color:#000}table{border-collapse:collapse}</style></head><body>${buildQuoteHtml(true)}</body></html>`);
       w.document.close();
       w.focus();
       setTimeout(() => w.print(), 250);
@@ -16161,6 +16230,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     const prevRound = document.getElementById('ddPrevRound');
     const prevMst = document.getElementById('ddPrevMst');
+    window.NSL_STAMPS = { round: STAMP_ROUND_SRC, mst: STAMP_MST_SRC };
     if (prevRound) prevRound.src = STAMP_ROUND_SRC;
     if (prevMst) prevMst.src = STAMP_MST_SRC;
 
@@ -16626,11 +16696,41 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 </script>
 <script>
 (function(){
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbxDQ6ypiNUMbTcdShDvuwQHcTGwHJTyEhppadwWy021RYbbeIeNE49dRkWWBAZzuk_j/exec';
+  const AUTH_KEY = 'NSL_AUTH_USER_V1';
   const PF_KEY = 'relawai_profile_v1';
+
+  function callGasJsonp(params) {
+    return new Promise((resolve, reject) => {
+      const cb = '__nslGasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const qs = new URLSearchParams({ ...params, callback: cb }).toString();
+      const s = document.createElement('script');
+      let done = false;
+      const cleanup = () => {
+        try { delete window[cb]; } catch { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      };
+      const t = setTimeout(() => {
+        if (done) return; done = true; cleanup();
+        reject(new Error('Hết thời gian kết nối máy chủ đăng nhập'));
+      }, 15000);
+      window[cb] = (res) => {
+        if (done) return; done = true; clearTimeout(t); cleanup();
+        resolve(res);
+      };
+      s.onerror = () => {
+        if (done) return; done = true; clearTimeout(t); cleanup();
+        reject(new Error('Không kết nối được Apps Script (kiểm tra mạng)'));
+      };
+      s.src = GAS_URL + '?' + qs;
+      document.head.appendChild(s);
+    });
+  }
+  window.NSL_CALL_GAS = callGasJsonp;
+
   const btn = document.getElementById('sbProfileBtn');
   const pop = document.getElementById('profilePopover');
-  if (!btn || !pop) return;
-  const sbImg = btn.querySelector('img');
+  const sbImg = btn ? btn.querySelector('img') : null;
   const pfImg = document.getElementById('pfAvatar');
   if (sbImg && pfImg) pfImg.src = sbImg.src;
 
@@ -16638,34 +16738,100 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     try { return JSON.parse(localStorage.getItem(PF_KEY) || '{}'); } catch { return {}; }
   }
   function applyPf() {
+    const u = window.NSL_AUTH_USER;
     const d = loadPf();
-    const name = d.name || 'Relaw';
-    const role = d.role || 'Sales • Ngôi Sao Lớn';
+    const name = (u && (u.hoTen || u.username)) || d.name || 'Relaw';
+    const role = (u ? ((u.quyen || 'Sale') + (u.chiNhanh ? ' • ' + u.chiNhanh : '')) : d.role) || 'Sales • Ngôi Sao Lớn';
     document.getElementById('pfName').textContent = name;
     document.getElementById('pfRole').textContent = role;
-    document.getElementById('pfNameIn').value = d.name || '';
-    document.getElementById('pfRoleIn').value = d.role || '';
-    btn.title = name + ' — ' + role;
+    document.getElementById('pfNameIn').value = d.name || (u ? (u.hoTen || u.username) : '');
+    document.getElementById('pfRoleIn').value = d.role || role;
+    if (btn) btn.title = name + ' — ' + role;
   }
-  applyPf();
 
-  btn.onclick = (e) => {
-    e.stopPropagation();
-    pop.style.display = pop.style.display === 'none' ? 'block' : 'none';
-  };
-  document.getElementById('pfClose').onclick = () => { pop.style.display = 'none'; };
-  document.getElementById('pfSave').onclick = () => {
-    const name = document.getElementById('pfNameIn').value.trim();
-    const role = document.getElementById('pfRoleIn').value.trim();
-    try { localStorage.setItem(PF_KEY, JSON.stringify({ name, role })); } catch {}
+  function getSavedAuth() {
+    try {
+      return JSON.parse(localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY) || 'null');
+    } catch { return null; }
+  }
+  function applyAuthSession(user) {
+    window.NSL_AUTH_USER = user || null;
+    const overlay = document.getElementById('loginOverlay');
+    if (overlay) overlay.style.display = user ? 'none' : 'flex';
     applyPf();
-    pop.style.display = 'none';
-  };
-  document.addEventListener('click', (e) => {
-    if (pop.style.display === 'block' && !pop.contains(e.target) && !btn.contains(e.target)) {
-      pop.style.display = 'none';
+    if (user && user.chiNhanh) {
+      const brBtn = document.querySelector(`.br-btn[data-br="${user.chiNhanh}"]`);
+      if (brBtn) brBtn.click();
     }
+  }
+
+  const savedUser = getSavedAuth();
+  applyAuthSession(savedUser);
+
+  const loginBtn = document.getElementById('btnLoginSubmit');
+  const uInp = document.getElementById('loginUser');
+  const pInp = document.getElementById('loginPass');
+  const errEl = document.getElementById('loginErr');
+  async function doLogin() {
+    const username = (uInp?.value || '').trim();
+    const password = (pInp?.value || '').trim();
+    if (!username || !password) {
+      errEl.textContent = 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.';
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    loginBtn.disabled = true;
+    loginBtn.textContent = '⏳ Đang kiểm tra...';
+    try {
+      const res = await callGasJsonp({ action: 'login', username, password });
+      if (!res || !res.ok || !res.user) {
+        errEl.textContent = (res && res.error) || 'Sai tài khoản hoặc mật khẩu';
+        errEl.style.display = 'block';
+        return;
+      }
+      const remember = !!document.getElementById('loginRemember')?.checked;
+      const store = remember ? localStorage : sessionStorage;
+      try { store.setItem(AUTH_KEY, JSON.stringify(res.user)); } catch {}
+      applyAuthSession(res.user);
+    } catch (e) {
+      errEl.textContent = e.message || 'Lỗi kết nối';
+      errEl.style.display = 'block';
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Đăng nhập';
+    }
+  }
+  if (loginBtn) loginBtn.onclick = doLogin;
+  [uInp, pInp].forEach(el => {
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doLogin(); } });
   });
+
+  if (btn && pop) {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      pop.style.display = pop.style.display === 'none' ? 'block' : 'none';
+    };
+    document.getElementById('pfClose').onclick = () => { pop.style.display = 'none'; };
+    document.getElementById('pfSave').onclick = () => {
+      const name = document.getElementById('pfNameIn').value.trim();
+      const role = document.getElementById('pfRoleIn').value.trim();
+      try { localStorage.setItem(PF_KEY, JSON.stringify({ name, role })); } catch {}
+      applyPf();
+      pop.style.display = 'none';
+    };
+    document.getElementById('pfLogout').onclick = () => {
+      try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(AUTH_KEY); } catch {}
+      pop.style.display = 'none';
+      if (pInp) pInp.value = '';
+      applyAuthSession(null);
+    };
+    document.addEventListener('click', (e) => {
+      if (pop.style.display === 'block' && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.style.display = 'none';
+      }
+    });
+  }
 })();
 </script>
 </body>
