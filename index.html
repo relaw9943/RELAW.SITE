@@ -511,16 +511,388 @@ tr.r:hover td{background:#f8f9fc}
   #quotePreviewPaper{width:794px!important;min-height:0!important;margin:0!important;padding:12mm!important}
   .ai-img-zone{width:100%!important}
   .ai-mode-btn{white-space:nowrap!important}
+  /* Mobile Tồn Kho cards (no horizontal crush) */
+  .tw{border:0;background:transparent;box-shadow:none;overflow:visible}
+  table.tk-tbl,table.tk-tbl tbody{display:block;min-width:0;width:100%}
+  table.tk-tbl thead{display:none}
+  table.tk-tbl tbody{display:flex;flex-direction:column;gap:10px}
+  table.tk-tbl tr.r{
+    display:grid;grid-template-columns:1fr auto;gap:6px 10px;
+    padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);
+  }
+  table.tk-tbl tr.r td{display:block;padding:0;border:0;text-align:left!important}
+  table.tk-tbl tr.r td:nth-child(1){grid-column:1 / -1}
+  table.tk-tbl tr.r td:nth-child(2){grid-column:1 / -1}
+  table.tk-tbl tr.r td:nth-child(3){grid-column:1 / -1;font-size:13px;line-height:1.4}
+  table.tk-tbl tr.r td:nth-child(4){display:inline-flex;align-items:center;gap:4px;font-size:13px;align-self:center}
+  table.tk-tbl tr.r td:nth-child(4)::before{content:"Tồn:";color:var(--mute);font-weight:600}
+  table.tk-tbl tr.r td:nth-child(5){display:inline-flex;align-items:center;font-size:14.5px;font-weight:800;color:#ea580c!important;align-self:center;justify-self:end}
+  table.tk-tbl tr.r td:nth-child(6){grid-column:1 / -1;display:flex;justify-content:flex-end;padding-top:2px}
+  table.tk-tbl tr.det{display:block;background:#f8f9fc;border:1px dashed var(--line-strong);border-radius:12px;padding:10px 12px;margin-top:-4px}
+  table.tk-tbl tr.det td{display:block;padding:0;border:0}
+  .bar{gap:8px}
+  .bar input[type="search"]{flex:1 1 100%}
+  .bar select{flex:1 1 46%;min-width:0}
+  .cart{left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 12px}
+  .cart .l{flex:1 1 100%;font-size:12px}
+  /* Mobile Hợp Đồng & Đóng Dấu */
+  #tab-hopdong .hd-top{padding:10px 12px;gap:8px}
+  #tab-hopdong .panel{padding:12px}
+  #tab-hopdong .stage{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .dd-layout-grid{grid-template-columns:1fr!important}
 }
 @media print{
   @page{size:A4;margin:0}
   html,body{height:auto!important;background:#fff!important;display:block!important}
-  .app-nav,.app-sidebar,.app-topbar,.hd-top,#tab-hopdong .panel,#tab-hopdong .banner,#tab-tonkho,.cart{display:none!important}
+  .app-nav,.app-sidebar,.app-topbar,.hd-top,#tab-hopdong .panel,#tab-hopdong .banner,#tab-tonkho,.cart,.u470-host{display:none!important}
   #tab-hopdong{display:block!important;height:auto!important;overflow:visible!important;background:#fff!important}
   #tab-hopdong .hd-wrap,#tab-hopdong .hd-layout{display:block;height:auto}
   #tab-hopdong .stage{padding:0;overflow:visible;background:#fff!important}
   #tab-hopdong .paper{box-shadow:none;margin:0;padding:18mm 20mm!important;width:auto;min-height:0;border-radius:0}
 }
+</style>
+
+<!-- Lucian UX/UI Prompt #008 & #470 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ -->
+<style>
+.ux{
+  --ux-page:var(--bg,#f3f4f8);
+  --ux-surface:var(--card,#ffffff);
+  --ux-surface-2:var(--card-soft,#f8f9fc);
+  --ux-surface-3:#eef1f6;
+  --ux-ink:var(--ink,#111216);
+  --ux-ink-2:#475569;
+  --ux-ink-3:var(--mute,#64748b);
+  --ux-line:var(--line,#e4e7ef);
+  --ux-line-2:var(--line-strong,#cbd2e1);
+  --ux-accent:#6A57F2;
+  --ux-accent-ink:#FFFFFF;
+  --ux-mint:var(--ok,#10b981);
+  --ux-danger:var(--bad,#ef4444);
+  --ux-shadow:rgba(17,18,22,.12);
+  --ux-shadow-strong:rgba(17,18,22,.28);
+  --ux-ease:cubic-bezier(.2,.8,.2,1);
+  --ux-spring:cubic-bezier(.34,1.45,.64,1);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .ux{
+    --ux-page:#07080D;
+    --ux-surface:#13141C;
+    --ux-surface-2:#1A1B25;
+    --ux-surface-3:#252632;
+    --ux-ink:#F4F0E8;
+    --ux-ink-2:rgba(244,240,232,.68);
+    --ux-ink-3:rgba(244,240,232,.42);
+    --ux-line:rgba(255,255,255,.08);
+    --ux-line-2:rgba(255,255,255,.16);
+    --ux-accent:#B7A4FF;
+    --ux-accent-ink:#0B0C12;
+    --ux-mint:#7EE8C0;
+    --ux-danger:#FF7D8C;
+    --ux-shadow:rgba(0,0,0,.45);
+    --ux-shadow-strong:rgba(0,0,0,.72);
+  }
+}
+:root[data-theme="dark"] .ux,
+.ux.u008-dark{
+  --ux-page:#07080D;
+  --ux-surface:#13141C;
+  --ux-surface-2:#1A1B25;
+  --ux-surface-3:#252632;
+  --ux-ink:#F4F0E8;
+  --ux-ink-2:rgba(244,240,232,.72);
+  --ux-ink-3:rgba(244,240,232,.46);
+  --ux-line:rgba(255,255,255,.08);
+  --ux-line-2:rgba(255,255,255,.16);
+  --ux-accent:#B7A4FF;
+  --ux-accent-ink:#0B0C12;
+  --ux-mint:#7EE8C0;
+  --ux-danger:#FF7D8C;
+  --ux-shadow:rgba(0,0,0,.45);
+  --ux-shadow-strong:rgba(0,0,0,.72);
+}
+.ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
+.ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.ux [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .ux,.ux *,.ux *::before,.ux *::after,
+  .u470-r,.u470-r *,.u470-del,.u470-del *{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+}
+
+/* #008 Copy button that turns into a check */
+.u008{position:relative;display:inline-flex;align-items:center}
+.u008-box{
+  position:relative;display:inline-flex;align-items:center;gap:8px;
+  height:36px;padding:0 4px 0 11px;border-radius:12px;
+  background:var(--ux-surface);
+  box-shadow:0 0 0 1px var(--ux-line-2),0 10px 22px -16px var(--ux-shadow-strong);
+  overflow:visible;transition:box-shadow .45s var(--ux-ease);
+}
+.u008-code{
+  position:relative;min-width:0;overflow:hidden;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--ux-ink);
+  cursor:pointer;padding:2px 0;
+}
+.u008-code em{font-style:normal;color:var(--ux-mint);margin-right:6px;user-select:none;font-weight:800}
+.u008-cmd{display:inline-block}
+.u008-code::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--ux-mint) 32%,transparent) 50%,transparent 80%);
+  transform:translateX(-110%);pointer-events:none;
+}
+.u008.is-copied .u008-code::after{animation:u008-sweep .7s var(--ux-ease)}
+@keyframes u008-sweep{to{transform:translateX(110%)}}
+.u008-btn{
+  position:relative;flex:none;width:28px;height:28px;border:0;padding:0;border-radius:8px;
+  background:var(--ux-surface-2);color:var(--ux-ink-2);
+  display:grid;place-items:center;cursor:pointer;
+  transition:background-color .35s var(--ux-ease),color .35s var(--ux-ease),transform .45s var(--ux-spring);
+}
+.u008-btn:hover{background:var(--ux-surface-3);color:var(--ux-ink)}
+.u008-btn:active{transform:scale(.88)}
+.u008-btn:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+.u008-btn svg{
+  position:absolute;width:16px;height:16px;fill:none;stroke:currentColor;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring);
+}
+.u008-ok{opacity:0;transform:scale(.4) rotate(-30deg)}
+.u008-ok path{stroke-width:2.6;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .4s var(--ux-ease) .1s}
+.u008.is-copied .u008-btn{background:var(--ux-mint);color:var(--ux-accent-ink)}
+.u008.is-copied .u008-cp{opacity:0;transform:scale(.4) rotate(30deg)}
+.u008.is-copied .u008-ok{opacity:1;transform:none}
+.u008.is-copied .u008-ok path{stroke-dashoffset:0}
+.u008.is-copied .u008-box{
+  box-shadow:0 0 0 1.5px var(--ux-mint),0 0 0 5px color-mix(in srgb,var(--ux-mint) 16%,transparent),0 14px 26px -18px var(--ux-shadow-strong);
+}
+.u008-tip{
+  position:absolute;right:-4px;top:-36px;padding:5px 10px;border-radius:9px;
+  background:var(--ux-ink);color:var(--ux-page);
+  font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:30;
+  opacity:0;transform:translateY(8px) scale(.8);transform-origin:80% 100%;
+  transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring);
+}
+.u008-tip::after{
+  content:"";position:absolute;right:14px;bottom:-4px;width:8px;height:8px;
+  background:inherit;border-radius:2px;transform:rotate(45deg);
+}
+.u008.is-copied .u008-tip{opacity:1;transform:none}
+
+/* Inline SKU pill in tables */
+.u008.u008-inline{max-width:100%}
+.u008.u008-inline .u008-box{
+  height:auto;min-height:28px;padding:2px 3px 2px 8px;border-radius:9px;gap:6px;
+  box-shadow:0 0 0 1px var(--ux-line);background:var(--ux-surface-2);
+}
+.u008.u008-inline .u008-code{font-size:12.5px;white-space:normal;word-break:break-all}
+.u008.u008-inline .u008-btn{width:24px;height:24px;border-radius:7px;background:var(--ux-surface)}
+.u008.u008-inline .u008-btn:hover{background:var(--ux-surface-3)}
+.u008.u008-inline .u008-btn svg{width:14px;height:14px}
+.u008.u008-inline.is-copied .u008-btn{background:var(--ux-mint);color:var(--ux-accent-ink)}
+.u008.u008-inline .u008-tip{top:-33px;font-size:11.5px;padding:4px 8px}
+
+/* #470 Trash row delete + 5s Undo pill */
+.u470-r td{transition:padding .42s cubic-bezier(.65,0,.35,1) .12s,border-color .22s cubic-bezier(.2,.8,.2,1)}
+.u470-cell{display:grid;grid-template-rows:1fr;transition:grid-template-rows .42s cubic-bezier(.65,0,.35,1) .12s}
+.u470-cell>div{min-height:0;overflow:hidden}
+.u470-in{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .22s cubic-bezier(.2,.8,.2,1)}
+.u470-r.is-gone td{padding-top:0!important;padding-bottom:0!important;border-bottom-color:transparent!important}
+.u470-r.is-gone .u470-cell{grid-template-rows:0fr}
+.u470-r.is-gone .u470-in{transform:translateX(-46px) scale(.96);opacity:0}
+.u470-r.is-back td{transition:padding .4s cubic-bezier(.2,.8,.2,1),border-color .3s cubic-bezier(.2,.8,.2,1)}
+.u470-r.is-back .u470-cell{transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+.u470-r.is-back .u470-in{transition:transform .62s cubic-bezier(.34,1.56,.64,1) .08s,opacity .3s cubic-bezier(.2,.8,.2,1) .08s}
+
+.u470-del{
+  flex:none;width:32px;height:32px;padding:0;border:0;border-radius:9px;
+  display:grid;place-items:center;background:none;color:var(--mute,#64748b);cursor:pointer;
+  transition:background-color .2s,color .2s,transform .35s cubic-bezier(.34,1.45,.64,1);
+}
+.u470-del:hover{background:color-mix(in srgb,#ef4444 12%,transparent);color:#ef4444}
+.u470-del:active{transform:scale(.88)}
+.u470-del:focus-visible{outline:2px solid #6A57F2;outline-offset:1px}
+.u470-del svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.u470-del .lid{transform-origin:17px 6.5px;transition:transform .35s cubic-bezier(.34,1.8,.5,1)}
+.u470-del:hover .lid{transform:translateY(-1.5px) rotate(14deg)}
+
+.u470-host{position:relative;z-index:50}
+.u470-undo{
+  position:fixed;left:50%;bottom:26px;z-index:50;
+  display:flex;align-items:center;gap:9px;height:42px;padding:0 18px 0 10px;
+  border:0;border-radius:21px;background:var(--ux-ink);color:var(--ux-surface);
+  font-size:13.5px;font-weight:650;white-space:nowrap;cursor:pointer;
+  box-shadow:0 14px 30px -12px var(--ux-shadow-strong),0 2px 6px -2px var(--ux-shadow);
+  transform:translate(-50%,22px) scale(.86);opacity:0;visibility:hidden;
+  transition:transform .45s var(--ux-ease),opacity .25s var(--ux-ease),visibility 0s .45s;
+}
+@media (max-width:760px){.u470-undo{bottom:84px}}
+.u470-undo.is-on{
+  transform:translate(-50%,0) scale(var(--u470-k,1));opacity:1;visibility:visible;
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .2s var(--ux-ease),visibility 0s;
+}
+.u470-undo.is-on:hover{--u470-k:1.04}
+.u470-undo.is-on:active{--u470-k:.94;transition-duration:.12s}
+.u470-rg{position:relative;width:24px;height:24px;display:grid;place-items:center}
+.u470-rg svg{position:absolute;inset:0;width:24px;height:24px;transform:rotate(-90deg)}
+.u470-rg circle{fill:none;stroke-width:2.4}
+.u470-rg .bg{stroke:currentColor;opacity:.2}
+.u470-rg .fg{stroke:currentColor;stroke-linecap:round}
+.u470-rg b{font-size:10.5px;font-weight:750;font-variant-numeric:tabular-nums}
+.u470-ar{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--ux-spring)}
+.u470-undo:hover .u470-ar{transform:rotate(-40deg)}
+.u470-live{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ===== DASHBOARD BENTO (Warm Stone + Forest Green) ===== */
+#tab-dashboard{background:#F3F2EE}
+.db-wrap{max-width:1380px;margin:0 auto;padding:22px 24px 90px;display:flex;flex-direction:column;gap:18px}
+.db-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.db-greet h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.025em;color:#141518}
+.db-greet p{margin:4px 0 0;font-size:13px;color:#6b7280}
+.db-head-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.db-search{
+  display:flex;align-items:center;gap:6px;
+  background:#fff;border:1px solid rgba(17,18,22,.08);border-radius:999px;
+  padding:4px 4px 4px 16px;box-shadow:0 6px 18px rgba(17,18,22,.04);min-width:260px;
+}
+.db-search input{border:0;outline:0;background:transparent;font-size:13px;color:#111216;flex:1;min-width:140px}
+.db-search-btn{
+  width:34px;height:34px;border-radius:50%;border:0;background:#141518;color:#fff;
+  display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .15s;
+}
+.db-search-btn:hover{transform:scale(1.06);background:#1F4E3D}
+.db-icon-btn{
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(17,18,22,.08);
+  background:#fff;color:#141518;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 6px 18px rgba(17,18,22,.04);position:relative;transition:transform .15s,border-color .15s;
+}
+.db-icon-btn:hover{transform:translateY(-1px);border-color:#1F4E3D;color:#1F4E3D}
+.db-icon-dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:2px solid #fff}
+
+.db-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.db-kpi{
+  background:#fff;border-radius:20px;padding:18px 20px;
+  border:1px solid rgba(17,18,22,.06);box-shadow:0 8px 24px rgba(17,18,22,.035);
+  display:flex;flex-direction:column;gap:14px;
+}
+.db-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.db-kpi-ic-wrap{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#1f2937}
+.db-kpi-ic{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+  background:#eef6f1;color:#1F4E3D;flex:none;
+}
+.db-kpi-ic.lav{background:#f3f0ff;color:#5b21b6}
+.db-kpi-ic.amber{background:#fef3c7;color:#b45309}
+.db-kpi-more{width:28px;height:28px;border-radius:8px;border:1px solid #eef0f4;background:#fafaf9;color:#64748b;cursor:pointer;display:grid;place-items:center;font-weight:700}
+.db-kpi-val-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.db-kpi-val{font-size:28px;font-weight:800;letter-spacing:-.03em;color:#111216;line-height:1}
+.db-badge{
+  display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;
+  background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:700;
+}
+.db-kpi-sub{font-size:12px;color:#6b7280}
+
+.db-mid-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px}
+.db-card{
+  background:#fff;border-radius:22px;padding:20px 22px;
+  border:1px solid rgba(17,18,22,.06);box-shadow:0 8px 24px rgba(17,18,22,.035);
+  display:flex;flex-direction:column;gap:14px;min-width:0;
+}
+.db-card-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.db-card-hd h3{margin:0;font-size:16px;font-weight:800;color:#111216}
+.db-card-hd small{display:block;margin-top:2px;font-size:12px;color:#6b7280}
+.db-sel{border:1px solid #e5e7eb;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:600;background:#fafaf9;color:#1f2937;cursor:pointer}
+.db-link-btn{border:0;background:none;color:#1F4E3D;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 8px;border-radius:8px}
+.db-link-btn:hover{background:#eef6f1}
+
+/* Bar Chart */
+.db-bars-wrap{display:flex;align-items:flex-end;gap:12px;height:210px;padding:28px 6px 4px;position:relative;border-bottom:1px solid #f1f5f9}
+.db-bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;position:relative;cursor:pointer}
+.db-bar{
+  width:100%;max-width:48px;border-radius:10px 10px 4px 4px;
+  background:#e7e6e1;transition:height .45s cubic-bezier(.2,.8,.2,1),background-color .2s;
+  position:relative;min-height:10px;
+}
+.db-bar-col:hover .db-bar{background:#cfd4ce}
+.db-bar-col.active .db-bar{
+  background:repeating-linear-gradient(-45deg,#1F4E3D,#1F4E3D 6px,#285e4b 6px,#285e4b 12px);
+  box-shadow:0 10px 22px -8px rgba(31,78,61,.55);
+}
+.db-bar-lbl{font-size:11.5px;font-weight:600;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.db-bar-col.active .db-bar-lbl{color:#111216;font-weight:800}
+.db-bar-tip{
+  position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+  background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:5px 10px;
+  box-shadow:0 10px 22px rgba(17,18,22,.12);white-space:nowrap;z-index:5;
+  font-size:11.5px;font-weight:700;color:#111216;pointer-events:none;display:none;
+}
+.db-bar-col.active .db-bar-tip{display:block}
+
+/* Donut Chart */
+.db-donut-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1;flex-wrap:wrap}
+.db-donut-svg-wrap{position:relative;width:168px;height:168px;flex:none;margin:0 auto}
+.db-donut-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;pointer-events:none;
+}
+.db-donut-center b{font-size:21px;font-weight:800;color:#111216;letter-spacing:-.02em}
+.db-donut-center span{font-size:11px;color:#6b7280}
+.db-legend{flex:1;min-width:140px;display:flex;flex-direction:column;gap:10px}
+.db-leg-item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.db-leg-l{display:flex;align-items:center;gap:8px;color:#374151;font-weight:600}
+.db-leg-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.db-leg-v{font-weight:800;color:#111216;font-variant-numeric:tabular-nums}
+
+/* Bottom tables */
+.db-bot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.db-mini-list{display:flex;flex-direction:column;gap:8px}
+.db-mini-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;background:#fafaf9;border:1px solid #f1f5f9;
+  font-size:12.5px;
+}
+.db-mini-row b{color:#111216}
+.db-mini-row small{display:block;color:#6b7280;font-size:11.5px}
+
+@media (max-width:980px){
+  .db-mid-grid,.db-bot-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .db-wrap{padding:14px 12px 96px}
+  .db-kpi-grid{grid-template-columns:1fr}
+  .db-search{min-width:0;width:100%}
+}
+
+/* ===== BUTTON RENAMER ===== */
+body.rename-mode [data-rename-key]{
+  outline:2px dashed #1F4E3D!important;
+  outline-offset:2px!important;
+  position:relative;
+  cursor:text!important;
+}
+.rn-toggle-btn{
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink);
+  border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+}
+.rn-toggle-btn.on{background:#1F4E3D;color:#fff;border-color:#1F4E3D;box-shadow:0 6px 16px rgba(31,78,61,.28)}
+.rn-pop{
+  position:fixed;inset:0;z-index:120;background:rgba(17,18,22,.42);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.rn-pop.on{display:flex}
+.rn-card{
+  width:100%;max-width:380px;background:#fff;border-radius:18px;padding:18px 20px;
+  box-shadow:0 24px 48px rgba(17,18,22,.28);border:1px solid #e5e7eb;
+}
+.rn-card h4{margin:0 0 6px;font-size:15px;font-weight:800;color:#111216}
+.rn-card p{margin:0 0 12px;font-size:12px;color:#6b7280}
+.rn-card input{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px;font-weight:600;color:#111216}
+.rn-card input:focus{outline:2px solid #1F4E3D;border-color:#1F4E3D}
+.rn-acts{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -531,19 +903,19 @@ tr.r:hover td{background:#f8f9fc}
   </div>
 
   <div class="sb-nav">
-    <button class="tab-btn active" data-tab="tab-tonkho" data-sub="tkSubKho" title="Tồn Kho &amp; Nạp File">
+    <button class="tab-btn active" data-tab="tab-tonkho" data-sub="tkSubKho" data-rename-key="nav_tonkho" title="Tồn Kho &amp; Nạp File">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h6"/></svg>
       <span class="lbl">Tồn Kho</span>
     </button>
-    <button class="tab-btn" data-tab="tab-tonkho" data-sub="tkSubAi" title="Relaw Builder — AI Lên Cấu Hình">
+    <button class="tab-btn" data-tab="tab-tonkho" data-sub="tkSubAi" data-rename-key="nav_builder" title="Relaw Builder — AI Lên Cấu Hình">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
       <span class="lbl">Relaw Builder</span>
     </button>
-    <button class="tab-btn" data-tab="tab-hopdong" title="Công Cụ Tạo Hợp Đồng / ĐNTT">
+    <button class="tab-btn" data-tab="tab-hopdong" data-rename-key="nav_hopdong" title="Công Cụ Tạo Hợp Đồng / ĐNTT">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       <span class="lbl">Hợp Đồng</span>
     </button>
-    <button class="tab-btn" data-tab="tab-dongdau" title="Đóng Dấu Mộc &amp; Crop Ảnh">
+    <button class="tab-btn" data-tab="tab-dongdau" data-rename-key="nav_dongdau" title="Đóng Dấu Mộc &amp; Crop Ảnh">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.13 1 6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13 16 6a2 2 0 0 1 2 2v15"/></svg>
       <span class="lbl">Đóng Dấu</span>
     </button>
@@ -558,9 +930,10 @@ tr.r:hover td{background:#f8f9fc}
 <header class="app-topbar">
   <div>
     <h1 id="topPageTitle">Quản Lý &amp; Tồn Kho</h1>
-    <div class="sub" id="topPageSub">Tra cứu kho hàng, lọc nhanh theo nhóm &amp; nạp file Excel HTSoft</div>
+    <div class="sub" id="topPageSub">Thống kê kho hàng, Research tồn kho &amp; nạp file Excel HTSoft</div>
   </div>
   <div class="top-right">
+    <button type="button" class="rn-toggle-btn" id="btnRenameMode" title="Bật để bấm đổi tên các nút (hoặc Chuột phải vào nút bất kỳ)">✏️ Đổi tên nút</button>
     <span class="top-pill">Chi nhánh: <b id="navBranchBadge">Tất cả kho</b></span>
     <span class="top-pill">Giỏ SKU: <b id="navCartBadge">0</b></span>
   </div>
@@ -572,44 +945,121 @@ tr.r:hover td{background:#f8f9fc}
     <div id="tkSubKho" class="tk-sub active">
     <div class="tk-head">
       <div>
-        <h2>Tra cứu tồn kho &amp; Nạp dữ liệu chi nhánh</h2>
+        <h2 id="dbGreeting">Tra cứu tồn kho &amp; Thống kê chi nhánh</h2>
         <div class="meta" id="meta">Đang khởi tạo dữ liệu...</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <a class="btn" id="linkOpenGsheet" href="https://docs.google.com/spreadsheets/d/1-edPJE5fv4SrJTCpEnHDDzS4cM-2MgrUgn2yEQLcvXU/edit?usp=sharing" target="_blank" rel="noopener" style="text-decoration:none;background:#eff6ff;border-color:rgba(37,99,235,0.35);color:#1d4ed8" title="Mở trực tiếp bảng Google Sheet TỒN KHO NSL MỖI NGÀY">📊 Mở Sheet Tồn Kho ↗</a>
         <button class="btn" id="btnSyncGsheet" style="background:#ecfdf5;border-color:rgba(16,185,129,0.45);color:#047857" title="Đồng bộ tồn kho mới nhất từ Google Sheet TỒN KHO NSL MỖI NGÀY (Giữ Shift + Bấm để đổi link Sheet)">☁️ Đồng bộ Google Sheet</button>
-        <button class="btn ac" id="pickLk">1. Nạp Kho Linh Kiện (Giá lẻ)</button>
-        <button class="btn" id="pickTong" style="border-color:rgba(217,119,6,0.4);color:#b45309;background:#fffbeb">2. Nạp Kho Tổng (Tồn Nhóm 2)</button>
+        <button class="btn ac" id="pickLk" style="display:none">1. Nạp Kho Linh Kiện (Giá lẻ)</button>
+        <button class="btn" id="pickTong" style="display:none;border-color:rgba(217,119,6,0.4);color:#b45309;background:#fffbeb">2. Nạp Kho Tổng (Tồn Nhóm 2)</button>
         <button class="btn" id="btnResetStock" title="Xóa cache trình duyệt, quay về dữ liệu gốc">Reset cache tồn</button>
         <input type="file" id="stockFileLk" accept=".xlsx,.xls,.csv" hidden>
         <input type="file" id="stockFileTong" accept=".xlsx,.xls,.csv" hidden>
       </div>
     </div>
 
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Tổng mã SKU sẵn hàng <span class="kpi-dot" style="background:var(--ac)"></span></div>
-        <div class="kpi-val" id="kpiInStock">—</div>
-        <div class="kpi-sub" id="kpiTotalSkus">Đang tải danh mục...</div>
+    <div class="db-kpi-grid" style="margin-bottom:14px">
+      <div class="db-kpi">
+        <div class="db-kpi-top">
+          <div class="db-kpi-ic-wrap">
+            <span class="db-kpi-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+            <span>Tổng SKU Sẵn Hàng</span>
+          </div>
+          <span class="db-badge" id="dbKpiSkuPct">Sẵn sàng</span>
+        </div>
+        <div class="db-kpi-val-row">
+          <span class="db-kpi-val" id="dbKpiSkus">—</span>
+          <span class="db-kpi-sub" id="dbKpiSkuSub">Trong danh mục kho</span>
+        </div>
       </div>
-      <div class="kpi-card lime">
-        <div class="kpi-label">Kho đang nạp <span class="kpi-dot" style="background:#15803d"></span></div>
-        <div class="kpi-val" id="kpiWarehouses">—</div>
-        <div class="kpi-sub" id="kpiWhSub">Chi nhánh &amp; nguồn kho</div>
+
+      <div class="db-kpi">
+        <div class="db-kpi-top">
+          <div class="db-kpi-ic-wrap">
+            <span class="db-kpi-ic lav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <span>Phiếu Báo Giá Đã Xuất</span>
+          </div>
+          <button type="button" class="db-kpi-more" data-jump-tab="tab-tonkho" data-jump-sub="tkSubAi" title="Mở Relaw Builder">⋯</button>
+        </div>
+        <div class="db-kpi-val-row">
+          <span class="db-kpi-val" id="dbKpiQuotes">0</span>
+          <span class="db-badge" id="dbKpiQuoteTag">Hôm nay</span>
+          <span class="db-kpi-sub" id="dbKpiQuoteSub">Số phiếu kế tiếp: —</span>
+        </div>
       </div>
-      <div class="kpi-card orange">
-        <div class="kpi-label">Giỏ SKU đang chọn <span class="kpi-dot" style="background:#fff"></span></div>
-        <div class="kpi-val" id="kpiCartCount">0</div>
-        <div class="kpi-sub" id="kpiCartSub">Chưa chọn mã nào</div>
-      </div>
-      <div class="kpi-card peach">
-        <div class="kpi-label">Tổng giá cấu hình AI <span class="kpi-dot" style="background:var(--brand)"></span></div>
-        <div class="kpi-val" id="kpiBuildPrice">0đ</div>
-        <div class="kpi-sub" id="kpiBuildCount">Chưa tạo cấu hình</div>
+
+      <div class="db-kpi">
+        <div class="db-kpi-top">
+          <div class="db-kpi-ic-wrap">
+            <span class="db-kpi-ic amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4a2.5 2.5 0 0 1-5 0"/><path d="M12 6v12"/></svg></span>
+            <span>Giá Trị Cấu Hình / Báo Giá</span>
+          </div>
+          <button type="button" class="db-kpi-more" data-jump-tab="tab-hopdong" title="Mở Hợp Đồng">⋯</button>
+        </div>
+        <div class="db-kpi-val-row">
+          <span class="db-kpi-val" id="dbKpiValue">0đ</span>
+          <span class="db-badge" id="dbKpiValTag">Trực tiếp</span>
+          <span class="db-kpi-sub" id="dbKpiValSub">Chưa tạo cấu hình</span>
+        </div>
       </div>
     </div>
 
-    <div class="drop-grid" id="drop">
+    <div class="db-mid-grid" style="margin-bottom:14px">
+      <div class="db-card">
+        <div class="db-card-hd">
+          <div>
+            <h3>Thống Kê Nhóm Hàng</h3>
+            <small id="dbBarSub">Số lượng mã sẵn hàng &amp; tồn kho theo 7 nhóm chính (bấm cột để xem)</small>
+          </div>
+          <select class="db-sel" id="dbBarMode" aria-label="Chế độ biểu đồ">
+            <option value="skus">Mã sẵn hàng</option>
+            <option value="qty">Tổng SL tồn</option>
+          </select>
+        </div>
+        <div class="db-bars-wrap" id="dbBarChart"></div>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-hd">
+          <div>
+            <h3>Cơ Cấu Kho Hàng</h3>
+            <small>Phân bổ theo nhóm sản phẩm</small>
+          </div>
+          <span class="db-badge" id="dbCartPill">Giỏ: 0 mã</span>
+        </div>
+        <div class="db-donut-row">
+          <div class="db-donut-svg-wrap" id="dbDonutSvg"></div>
+          <div class="db-legend" id="dbDonutLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="db-bot-grid" style="margin-bottom:16px">
+      <div class="db-card">
+        <div class="db-card-hd">
+          <div>
+            <h3>Báo Giá Gần Đây</h3>
+            <small>Lịch sử phiếu xuất PDF / Word trên máy</small>
+          </div>
+          <button type="button" class="db-link-btn" data-jump-tab="tab-tonkho" data-jump-sub="tkSubAi">Tạo báo giá</button>
+        </div>
+        <div class="db-mini-list" id="dbRecentQuotes"></div>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-hd">
+          <div>
+            <h3>Cảnh Báo Tồn Kho Thấp</h3>
+            <small id="dbLowSub">Mã linh kiện chính sắp hết hàng (tồn ≤ 3)</small>
+          </div>
+          <span class="db-icon-dot" id="dbAlertDot" style="display:none;position:static"></span>
+        </div>
+        <div class="db-mini-list" id="dbLowStock"></div>
+      </div>
+    </div>
+
+    <div class="drop-grid" id="drop" style="display:none">
       <div class="drop-card" id="dropLk" title="Kéo thả hoặc bấm để nạp File Kho Linh Kiện (ưu tiên lấy Giá bán lẻ & chạy tồn theo file linh kiện)">
         <div>
           <div class="drop-title">1. File Kho Linh Kiện <span style="color:#64748b;font-weight:600">• Giá bán lẻ</span></div>
@@ -642,25 +1092,24 @@ tr.r:hover td{background:#f8f9fc}
       </div>
     </div>
 
-    <div class="kw-panel">
-      <div class="kw-title">
-        <span>Bộ lọc nhanh theo nhóm linh kiện &amp; từ khóa kỹ thuật</span>
+    <div class="kw-panel" style="padding:14px 16px">
+      <div class="kw-title" style="margin-bottom:10px">
+        <span>🔍 Research Tồn Kho — Tìm kiếm &amp; Lọc nhanh theo nhóm linh kiện</span>
         <button class="sm" id="btnClearKw" style="display:none">Xóa lọc nhóm</button>
+      </div>
+      <div class="bar" style="margin:0 0 10px">
+        <input type="search" id="q" placeholder="Tìm mã SKU hoặc tên hàng (VD: LT., MI., CA., F.CA., F.CP., M., V., P., L., CB.)...">
+        <select id="kho"></select>
+        <select id="srcFilter">
+          <option value="">Tất cả nguồn kho</option>
+          <option value="LK">Chỉ File Kho Linh Kiện</option>
+          <option value="TONG">Chỉ Kho Tổng / Nhóm 2 (2nd)</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="only" checked> Chỉ còn hàng</label>
+        <label class="chk"><input type="checkbox" id="new"> Ẩn hàng 2nd</label>
       </div>
       <div class="cat-chips" id="catChips"></div>
       <div class="sub-chips" id="subChips" style="display:none"></div>
-    </div>
-
-    <div class="bar">
-      <input type="search" id="q" placeholder="Tìm mã SKU hoặc tên hàng (VD: LT., MI., CA., F.CA., F.CP., M., V., P., L., CB.)...">
-      <select id="kho"></select>
-      <select id="srcFilter">
-        <option value="">Tất cả nguồn kho</option>
-        <option value="LK">Chỉ File Kho Linh Kiện</option>
-        <option value="TONG">Chỉ Kho Tổng / Nhóm 2 (2nd)</option>
-      </select>
-      <label class="chk"><input type="checkbox" id="only" checked> Chỉ còn hàng</label>
-      <label class="chk"><input type="checkbox" id="new"> Ẩn hàng 2nd</label>
     </div>
 
     <div class="tw">
@@ -729,8 +1178,18 @@ tr.r:hover td{background:#f8f9fc}
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px">
           <h4 style="margin:0;font-size:14px;color:#111216">Bảng linh kiện / thiết bị đề xuất theo tồn kho thực tế (Có thể đổi mã hoặc chỉnh SL):</h4>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="sm ac" id="btnCopyAiBuild">Copy SKU</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
+            <div class="ux u008 u008-bar" id="u008AiWrap">
+              <div class="u008-box">
+                <code class="u008-code" title="Bấm để copy toàn bộ mã SKU"><em aria-hidden="true">SKU</em><span class="u008-cmd">Copy SKU</span></code>
+                <button class="u008-btn" id="btnCopyAiBuild" type="button" aria-label="Copy toàn bộ mã SKU cấu hình">
+                  <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                  <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                </button>
+                <span class="u008-tip" role="status"></span>
+              </div>
+            </div>
             <button class="sm" id="btnSelectAllAi">Chọn tất cả vào giỏ</button>
             <button class="sm" id="btnOpenQuoteModal" style="background:#fff7ed;border-color:rgba(234,88,12,0.45);color:#c2410c;font-weight:700">📄 Xuất Báo Giá Ngôi Sao</button>
             <button class="sm pri" id="btnSendAiToHd">Đưa toàn bộ sang Hợp đồng →</button>
@@ -776,7 +1235,16 @@ tr.r:hover td{background:#f8f9fc}
     <div class="in">
       <div class="l" id="cl"></div>
       <button class="btn" id="clr">Xóa chọn</button>
-      <button class="btn ac" id="cp">Copy SKU</button>
+      <div class="ux u008 u008-bar u008-dark" id="u008CartWrap">
+        <div class="u008-box">
+          <code class="u008-code" title="Bấm để copy SKU đã chọn"><em aria-hidden="true">SKU</em><span class="u008-cmd">Copy SKU</span></code>
+          <button class="u008-btn" id="cp" type="button" aria-label="Copy danh sách SKU đã chọn">
+            <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+            <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+          </button>
+          <span class="u008-tip" role="status"></span>
+        </div>
+      </div>
       <button class="btn pri" id="sendToContract">Chuyển sang Báo giá Hợp đồng →</button>
     </div>
   </div>
@@ -969,7 +1437,7 @@ tr.r:hover td{background:#f8f9fc}
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start">
+    <div class="dd-layout-grid" style="display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start">
       <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #e4e7ef;border-radius:18px;box-shadow:0 1px 2px rgba(17,18,22,0.03)">
         <div>
           <div style="font-weight:700;color:#111216;font-size:13.5px;margin-bottom:8px">1. Cắt &amp; Xoay Ảnh (Crop)</div>
@@ -1941,6 +2409,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
      1. CHUYỂN TAB
      ===================================================================== */
   const TOP_TITLES = {
+    'tab-dashboard': ['Tổng Quan Dashboard', 'Theo dõi tồn kho chi nhánh, báo giá & hoạt động trong ngày'],
     'tkSubKho': ['Quản Lý & Tồn Kho', 'Tra cứu kho hàng, lọc nhanh theo nhóm & nạp file Excel HTSoft'],
     'tkSubAi': ['Relaw Builder', 'Bóc tách tin nhắn, ảnh báo giá OCR & kiểm tra tương thích phần cứng'],
     'tab-hopdong': ['Hợp Đồng / ĐNTT', 'Soạn thảo, xem trước A4, in & xuất file Word'],
@@ -11759,8 +12228,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     const sel = $('#kho');
     sel.innerHTML = '<option value="">Tất cả kho (' + KHOS.length + ' kho)</option>' + KHOS.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
     $('#meta').textContent = `Tổng ${ITEMS.length.toLocaleString('vi-VN')} mã SKU trên ${KHOS.length} kho (${updatedLabel})`;
-    $('#kpiInStock').textContent = ITEMS.filter(x => x.sl > 0).length.toLocaleString('vi-VN') + ' mã';
-    $('#kpiTotalSkus').textContent = `Tổng danh mục ${ITEMS.length.toLocaleString('vi-VN')} mã`;
+    if ($('#kpiInStock')) $('#kpiInStock').textContent = ITEMS.filter(x => x.sl > 0).length.toLocaleString('vi-VN') + ' mã';
+    if ($('#kpiTotalSkus')) $('#kpiTotalSkus').textContent = `Tổng danh mục ${ITEMS.length.toLocaleString('vi-VN')} mã`;
     const kpiWh = $('#kpiWarehouses');
     const kpiWhSub = $('#kpiWhSub');
     if (kpiWh) kpiWh.textContent = KHOS.length + ' kho';
@@ -14500,20 +14969,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         ? (slot.exactModelMatched ? `<div class="slot-note ok">✓ Khớp đúng mã yêu cầu</div>` : '') + slot.notes.map(n => `<div class="slot-note ${slot.cat === 'Máy in' ? 'ok' : ''}">↳ ${esc(n)}</div>`).join('')
         : exactOkHtml;
 
-      return `<tr>
-        <td><b style="color:var(--ink)">${esc(slot.cat)}</b><div class="nm" style="font-size:11.5px">${esc(slot.keyText)}</div></td>
-        <td><div class="sku">${esc(it.ma)}</div><div class="nm">${esc(it.ten)}</div>${notesHtml}</td>
-        <td>
-          <div style="display:flex;flex-direction:column;gap:4px">
-            <input type="search" class="row-search-inp" data-search-slot="${idx}" placeholder="Tìm nhanh SKU / tên trong nhóm ${esc(slot.cat)}..." value="${esc(slot._searchFilter || '')}" style="width:100%;padding:4px 8px;font-size:11.5px;border:1px solid #cbd5e1;border-radius:7px;background:#fff">
-            <div style="display:flex;gap:4px;align-items:center">
-              <select class="alt-select" data-slot="${idx}" style="flex:1;min-width:0">${altOptions}</select>
-              <button type="button" class="sm alt-step-up" data-step-slot="${idx}" title="Đảo lên mã / phân khúc cao hơn còn tồn" style="flex:none;padding:6px 9px;font-weight:800;font-size:13px;line-height:1">+</button>
-              <button type="button" class="sm alt-del-row" data-del-slot="${idx}" title="Xóa dòng này khỏi cấu hình" style="flex:none;padding:6px 8px;color:#dc2626;border-color:rgba(220,38,38,0.35);background:#fef2f2;font-weight:700;font-size:12px;line-height:1">✕</button>
-            </div>
-          </div>
-        </td>
-        <td>${(it.specs.tags || []).map((t, ti) => {
+      const wrapCell = (inner) => `<div class="u470-cell"><div class="u470-in">${inner}</div></div>`;
+      const skuPillHtml = `<div class="ux u008 u008-inline" data-copy-sku="${esc(it.ma)}"><div class="u008-box"><code class="u008-code" title="Bấm để copy mã SKU">${esc(it.ma)}</code><button class="u008-btn" type="button" aria-label="Copy mã ${esc(it.ma)}"><svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></button><span class="u008-tip" role="status"></span></div></div>`;
+      const specsHtml = (it.specs.tags || []).map((t, ti) => {
           let cls = '';
           if (ti === 0 && t === it.specs.brand) cls = 'brand';
           else if (t.includes('2nd')) cls = 'old';
@@ -14521,10 +14979,24 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
           else if (t.includes('Không 5V') || t.includes('entry') || t === 'EOL/Demo') cls = 'warn';
           else if (t.includes('Có 5V') || t.includes('VRM cao') || t.startsWith('AIO') || t.includes('GOLD') || t.includes('PLATINUM') || t === 'OLED' || t.includes('In 2 mặt') || t.includes('WiFi')) cls = 'ok';
           return `<span class="spec-pill ${cls}">${esc(t)}</span>`;
-        }).join('')}</td>
-        <td style="text-align:center"><input type="number" min="1" max="50" class="qty-mini" data-qty-slot="${idx}" value="${slot.qty || 1}"></td>
-        <td class="n">${stockCell}</td>
-        <td class="n"><b style="color:var(--ink)">${fmt(lineTotal)}</b></td>
+        }).join('');
+      return `<tr class="u470-r" data-row-slot="${idx}">
+        <td>${wrapCell(`<b style="color:var(--ink)">${esc(slot.cat)}</b><div class="nm" style="font-size:11.5px">${esc(slot.keyText)}</div>`)}</td>
+        <td>${wrapCell(`${skuPillHtml}<div class="nm" style="margin-top:4px">${esc(it.ten)}</div>${notesHtml}`)}</td>
+        <td>${wrapCell(`
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <input type="search" class="row-search-inp" data-search-slot="${idx}" placeholder="Tìm nhanh SKU / tên trong nhóm ${esc(slot.cat)}..." value="${esc(slot._searchFilter || '')}" style="width:100%;padding:4px 8px;font-size:11.5px;border:1px solid #cbd5e1;border-radius:7px;background:#fff">
+            <div style="display:flex;gap:4px;align-items:center">
+              <select class="alt-select" data-slot="${idx}" style="flex:1;min-width:0">${altOptions}</select>
+              <button type="button" class="sm alt-step-up" data-step-slot="${idx}" title="Đảo lên mã / phân khúc cao hơn còn tồn" style="flex:none;padding:6px 9px;font-weight:800;font-size:13px;line-height:1">+</button>
+              <button type="button" class="u470-del" data-del-slot="${idx}" aria-label="Xóa ${esc(it.ma)} khỏi cấu hình" title="Xóa dòng này khỏi cấu hình"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="lid" d="M2.5 4.5h13M7 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5"/><path d="M4 6.5l.8 8.2a1.5 1.5 0 0 0 1.5 1.3h5.4a1.5 1.5 0 0 0 1.5-1.3L14 6.5M7.5 9v4M10.5 9v4"/></svg></button>
+            </div>
+          </div>`)}
+        </td>
+        <td>${wrapCell(specsHtml)}</td>
+        <td style="text-align:center">${wrapCell(`<input type="number" min="1" max="50" class="qty-mini" data-qty-slot="${idx}" value="${slot.qty || 1}">`)}</td>
+        <td class="n">${wrapCell(stockCell)}</td>
+        <td class="n">${wrapCell(`<b style="color:var(--ink)">${fmt(lineTotal)}</b>`)}</td>
       </tr>`;
     }).join('');
 
@@ -14576,11 +15048,28 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       };
     });
 
-    $('#aiBuildBody').querySelectorAll('.alt-del-row').forEach(btn => {
-      btn.onclick = () => {
+    $('#aiBuildBody').querySelectorAll('.u008-inline').forEach(wrap => {
+      const sku = wrap.dataset.copySku || '';
+      const act = () => { if (sku && window.triggerU008Copy) window.triggerU008Copy(wrap, sku, 'Đã chép'); };
+      const codeEl = wrap.querySelector('.u008-code');
+      const btnEl = wrap.querySelector('.u008-btn');
+      if (codeEl) codeEl.onclick = act;
+      if (btnEl) btnEl.onclick = act;
+    });
+
+    $('#aiBuildBody').querySelectorAll('.u470-del').forEach(btn => {
+      btn.onclick = (e) => {
         const slotIdx = +btn.dataset.delSlot;
-        CURRENT_BUILD.splice(slotIdx, 1);
-        renderAiBuildTable();
+        const tr = btn.closest('tr.u470-r');
+        if (window.U470_BIND) {
+          window.U470_BIND({ getBuild: () => CURRENT_BUILD, render: renderAiBuildTable, fmt });
+        }
+        if (window.U470_DELETE_ROW) {
+          window.U470_DELETE_ROW(tr, slotIdx, e.detail === 0);
+        } else {
+          CURRENT_BUILD.splice(slotIdx, 1);
+          renderAiBuildTable();
+        }
       };
     });
 
@@ -15497,6 +15986,37 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     });
   }
 
+  window.triggerU008Copy = async function(wrap, textToCopy, okLabel) {
+    if (!wrap) return;
+    const tip = wrap.querySelector('.u008-tip');
+    let copied = true;
+    try {
+      await copyTextToClipboard(textToCopy);
+    } catch (err) {
+      console.warn(err);
+      copied = false;
+    }
+    if (!copied) return;
+    if (wrap._u008Timer) clearTimeout(wrap._u008Timer);
+    wrap.classList.remove('is-copied');
+    void wrap.offsetWidth;
+    wrap.classList.add('is-copied');
+    if (tip) tip.textContent = okLabel || 'Đã chép';
+    wrap._u008Timer = setTimeout(() => {
+      if (wrap.isConnected) {
+        wrap.classList.remove('is-copied');
+        if (tip) tip.textContent = '';
+      }
+    }, 1800);
+  };
+
+  (function initU008AiWrap() {
+    const wrap = $('#u008AiWrap');
+    if (!wrap) return;
+    const codeEl = wrap.querySelector('.u008-code');
+    if (codeEl) codeEl.onclick = () => $('#btnCopyAiBuild').click();
+  })();
+
   $('#btnCopyAiBuild').onclick = async () => {
     const lines = [];
     CURRENT_BUILD.forEach(s => {
@@ -15509,16 +16029,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       alert('Chưa có mã SKU nào trong bảng cấu hình để copy.');
       return;
     }
-    const b = $('#btnCopyAiBuild');
-    const oldText = b.textContent;
-    try {
-      await copyTextToClipboard(lines.join('\n'));
-      b.textContent = 'Đã copy ' + lines.length + ' dòng!';
-    } catch (err) {
-      console.warn(err);
-      b.textContent = 'Copy thủ công';
-    }
-    setTimeout(() => { b.textContent = oldText; }, 2000);
+    await window.triggerU008Copy($('#u008AiWrap'), lines.join('\n'), 'Đã chép ' + lines.length + ' dòng');
   };
 
   $('#btnSelectAllAi').onclick = () => {
@@ -15837,8 +16348,21 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         if (saved && saved.md === md && saved.seq >= 1) seq = saved.seq;
       } catch {}
       try { localStorage.setItem(SEQ_KEY, JSON.stringify({ md, seq: seq + 1 })); } catch {}
+      try {
+        const histKey = 'NSL_QUOTE_HISTORY_V1';
+        const hist = JSON.parse(localStorage.getItem(histKey) || '[]');
+        hist.unshift({
+          soPhieu: curSo,
+          khach: getVal('qpKhach') || 'Khách lẻ',
+          chiNhanh: PREFERRED_BRANCH || (window.NSL_AUTH_USER && window.NSL_AUTH_USER.chiNhanh) || 'Tất cả',
+          tongTien: finalTotal,
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('vi-VN')
+        });
+        localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20)));
+      } catch {}
       byId('qpSoPhieu').value = '7SO6' + md + String(seq + 1).padStart(4, '0');
       renderQuotePreview();
+      if (window.NSL_DASHBOARD_REFRESH) window.NSL_DASHBOARD_REFRESH();
     };
 
     openBtn.onclick = () => {
@@ -16005,8 +16529,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         ? '<span class="spec-pill src-lk">Kho LK</span>'
         : (it.sourceType === 'TONG' ? '<span class="spec-pill src-tong">' + (it.is2nd ? 'Nhóm 2 • Tổng' : 'Kho tổng') + '</span>' : '');
       let html = `<tr class="r" data-m="${esc(it.ma)}">
-        <td class="sku">${esc(it.ma)} ${it.specs.brand ? `<span class="spec-pill brand">${esc(it.specs.brand)}</span>` : ''} ${srcPill} ${it.is2nd ? '<span class="spec-pill old">2nd</span>' : ''} ${it.isEolOrDemo ? '<span class="spec-pill warn">EOL/Demo</span>' : ''} ${it.specs.pkgType === 'TR_V' ? '<span class="spec-pill vat">Tr.V</span>' : ''}</td>
-        <td><span style="font-size:12px;background:rgba(255,255,255,0.08);color:#e2e8f0;padding:3px 8px;border-radius:6px;white-space:nowrap">${esc(it.cat)}</span></td>
+        <td class="sku"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><div class="ux u008 u008-inline" data-copy-sku="${esc(it.ma)}"><div class="u008-box"><code class="u008-code" title="Bấm để copy mã SKU">${esc(it.ma)}</code><button class="u008-btn" type="button" aria-label="Copy mã ${esc(it.ma)}"><svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></button><span class="u008-tip" role="status"></span></div></div> ${it.specs.brand ? `<span class="spec-pill brand">${esc(it.specs.brand)}</span>` : ''} ${srcPill} ${it.is2nd ? '<span class="spec-pill old">2nd</span>' : ''} ${it.isEolOrDemo ? '<span class="spec-pill warn">EOL/Demo</span>' : ''} ${it.specs.pkgType === 'TR_V' ? '<span class="spec-pill vat">Tr.V</span>' : ''}</div></td>
+        <td><span style="font-size:12px;background:#f1f5f9;color:#334155;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap">${esc(it.cat)}</span></td>
         <td class="nm">${esc(it.ten)}${extraInfo}</td>
         <td class="n ${sl <= 0 ? 'z' : ''}">${sl.toLocaleString('vi-VN')}</td>
         <td class="n" style="color:#fff;font-weight:600">${fmt(it.gia)}</td>
@@ -16030,9 +16554,18 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     const kpiCartSub = document.getElementById('kpiCartSub');
     if (kpiCart) kpiCart.textContent = CART.length + ' mã';
     if (kpiCartSub) kpiCartSub.textContent = CART.length ? 'Sẵn sàng copy / sang Hợp đồng' : 'Chưa chọn mã nào';
+    window.NSL_GET_DASHBOARD_DATA = () => ({ items: ITEMS, branch: PREFERRED_BRANCH, build: CURRENT_BUILD, cart: CART, getBranchStock, fmt });
+    if (window.NSL_DASHBOARD_REFRESH) window.NSL_DASHBOARD_REFRESH();
   }
 
   $('#tb').addEventListener('click', e => {
+    const inlineCopy = e.target.closest('.u008-inline');
+    if (inlineCopy) {
+      e.stopPropagation();
+      const sku = inlineCopy.dataset.copySku || '';
+      if (sku && window.triggerU008Copy) window.triggerU008Copy(inlineCopy, sku, 'Đã chép');
+      return;
+    }
     const btnAdd = e.target.closest('[data-a]');
     if (btnAdd) { toggleCart(btnAdd.dataset.a); return; }
     const tr = e.target.closest('tr.r');
@@ -16041,18 +16574,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
   ['q', 'kho', 'srcFilter', 'only', 'new'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('input', renderStock); });
   $('#clr').onclick = () => { CART = []; renderStock(); };
+  (function initU008CartWrap() {
+    const wrap = $('#u008CartWrap');
+    if (!wrap) return;
+    const codeEl = wrap.querySelector('.u008-code');
+    if (codeEl) codeEl.onclick = () => $('#cp').click();
+  })();
   $('#cp').onclick = async () => {
     if (!CART.length) return;
-    const b = $('#cp');
-    const oldText = b.textContent;
-    try {
-      await copyTextToClipboard(CART.join('\n'));
-      b.textContent = 'Đã copy ' + CART.length + ' mã!';
-    } catch (err) {
-      window.prompt('Copy không tự động được — bấm Ctrl+C:', CART.join('\n'));
-      b.textContent = 'Đã hiện hộp copy';
-    }
-    setTimeout(() => { b.textContent = oldText; }, 2000);
+    await window.triggerU008Copy($('#u008CartWrap'), CART.join('\n'), 'Đã chép ' + CART.length + ' mã');
   };
 
   $('#pickLk').onclick = () => $('#stockFileLk').click();
@@ -16832,6 +17362,480 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       }
     });
   }
+})();
+</script>
+
+<!-- Lucian UX/UI Prompt #470 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#470 -->
+<div class="ux u470-host">
+  <button type="button" class="u470-undo" id="u470UndoPill" tabindex="-1" aria-hidden="true">
+    <span class="u470-rg" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="bg" cx="12" cy="12" r="10"/><circle class="fg" cx="12" cy="12" r="10"/></svg><b>5</b></span>
+    <span>Hoàn tác</span>
+    <svg class="u470-ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.5 2 6l2.5 2.5"/><path d="M2.5 6h7a4 4 0 0 1 0 8H7"/></svg>
+  </button>
+  <p class="u470-live" id="u470Live" role="status"></p>
+</div>
+<script>
+(function () {
+  var undo = document.getElementById('u470UndoPill');
+  var live = document.getElementById('u470Live');
+  if (!undo || !live) return;
+  var fg = undo.querySelector('.u470-rg .fg');
+  var num = undo.querySelector('.u470-rg b');
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LIFE = 5000, C = 2 * Math.PI * 10, slot = null, raf = 0, last = 0, paused = false, backT = 0;
+
+  var ctx = { getBuild: function () { return []; }, render: function () {}, fmt: function (n) { return String(n); } };
+  window.U470_BIND = function (nextCtx) { if (nextCtx) ctx = nextCtx; };
+
+  function recalcTotals(excludeIdx) {
+    var build = ctx.getBuild();
+    var total = 0, cnt = 0;
+    build.forEach(function (s, i) {
+      if (i === excludeIdx || !s || !s.chosen) return;
+      total += s.chosen.gia * (s.qty || 1);
+      cnt++;
+    });
+    var tEl = document.getElementById('aiBuildTotal');
+    var kEl = document.getElementById('kpiBuildPrice');
+    var cEl = document.getElementById('kpiBuildCount');
+    if (tEl) tEl.textContent = ctx.fmt(total);
+    if (kEl) kEl.textContent = ctx.fmt(total);
+    if (cEl) cEl.textContent = cnt + ' sản phẩm đang chọn';
+  }
+
+  function showPill(on, keyboard) {
+    undo.classList.toggle('is-on', on);
+    undo.tabIndex = on ? 0 : -1;
+    if (on) undo.removeAttribute('aria-hidden'); else undo.setAttribute('aria-hidden', 'true');
+    if (on && keyboard) undo.focus();
+  }
+
+  function commit() {
+    if (!slot) return;
+    var r = slot.row, idx = slot.idx;
+    slot = null;
+    cancelAnimationFrame(raf); raf = 0;
+    showPill(false);
+    var build = ctx.getBuild();
+    if (idx >= 0 && idx < build.length) {
+      build.splice(idx, 1);
+    }
+    if (r && r.parentNode) r.parentNode.removeChild(r);
+    ctx.render();
+  }
+
+  function tick(now) {
+    raf = 0;
+    if (!undo.isConnected || !slot) return;
+    if (!paused) slot.left -= Math.min(100, now - last);
+    last = now;
+    var f = Math.max(0, slot.left / LIFE);
+    fg.style.strokeDasharray = (C * f).toFixed(2) + ' ' + C.toFixed(2);
+    num.textContent = String(Math.max(1, Math.ceil(slot.left / 1000)));
+    if (slot.left <= 0) { commit(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  window.U470_COMMIT = commit;
+  window.U470_DELETE_ROW = function (tr, slotIdx, keyboard) {
+    if (!tr || tr.classList.contains('is-gone')) return;
+    if (slot) commit();
+    var build = ctx.getBuild();
+    var skuName = (build[slotIdx] && build[slotIdx].chosen) ? build[slotIdx].chosen.ma : ('Dòng #' + (slotIdx + 1));
+    tr.classList.remove('is-back');
+    tr.classList.add('is-gone');
+    var delBtn = tr.querySelector('.u470-del');
+    if (delBtn) delBtn.tabIndex = -1;
+    slot = { row: tr, idx: slotIdx, left: LIFE, name: skuName };
+    paused = false;
+    last = performance.now();
+    fg.style.strokeDasharray = C.toFixed(2) + ' ' + C.toFixed(2);
+    num.textContent = '5';
+    recalcTotals(slotIdx);
+    showPill(true, keyboard);
+    live.textContent = 'Đã xóa ' + skuName + '. Có thể hoàn tác trong 5 giây.';
+    raf = requestAnimationFrame(tick);
+  };
+
+  undo.addEventListener('click', function (e) {
+    if (!slot) return;
+    var r = slot.row, n = slot.name, keyboard = e.detail === 0;
+    slot = null;
+    cancelAnimationFrame(raf); raf = 0;
+    clearTimeout(backT);
+    r.classList.add('is-back');
+    r.classList.remove('is-gone');
+    var delBtn = r.querySelector('.u470-del');
+    if (delBtn) delBtn.tabIndex = 0;
+    recalcTotals(-1);
+    showPill(false);
+    live.textContent = 'Đã khôi phục ' + n;
+    if (keyboard && delBtn) delBtn.focus();
+    backT = setTimeout(function () { if (undo.isConnected) r.classList.remove('is-back'); }, rm ? 0 : 800);
+  });
+
+  undo.addEventListener('pointerenter', function () { paused = true; });
+  undo.addEventListener('pointerleave', function () { paused = false; });
+  undo.addEventListener('focus', function () { paused = true; });
+  undo.addEventListener('blur', function () { paused = false; });
+})();
+</script>
+
+<!-- Rename Button Modal -->
+<div class="rn-pop" id="rnPopover" role="dialog" aria-modal="true" aria-labelledby="rnTitle">
+  <div class="rn-card">
+    <h4 id="rnTitle">Đổi tên nút</h4>
+    <p id="rnSub">Nhập tên hiển thị mới cho nút này (tự lưu trên trình duyệt):</p>
+    <input type="text" id="rnInput" maxlength="48" placeholder="Nhập tên nút mới...">
+    <div class="rn-acts">
+      <button type="button" class="sm" id="rnResetOne" style="color:#dc2626">Khôi phục mặc định</button>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="sm" id="rnCancel">Hủy</button>
+        <button type="button" class="sm ac" id="rnSave">Lưu tên</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:11.5px;color:#6b7280">Mẹo: Chuột phải hoặc Alt+Click vào nút để đổi nhanh</span>
+      <button type="button" class="db-link-btn" id="rnResetAll" style="font-size:11.5px">Reset tất cả</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initDashboardAndRenamer() {
+  /* ===== 1. DASHBOARD RENDERING ===== */
+  var activeBarCat = null;
+
+  function switchToTab(tabId, subId) {
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.dataset.tab === tabId && (!subId || b.dataset.sub === subId)) {
+        b.click();
+        return;
+      }
+    }
+  }
+
+  function renderDashboard() {
+    var d = window.NSL_GET_DASHBOARD_DATA ? window.NSL_GET_DASHBOARD_DATA() : null;
+    if (!d) return;
+    var items = d.items || [];
+    var br = d.branch || '';
+    var build = d.build || [];
+    var fmt = d.fmt || function (n) { return (n || 0).toLocaleString('vi-VN') + 'đ'; };
+    var getBr = d.getBranchStock || function (it) { return it.sl || 0; };
+
+    // Greeting
+    var gEl = document.getElementById('dbGreeting');
+    var u = window.NSL_AUTH_USER;
+    if (gEl) gEl.textContent = (u && u.hoTen) ? ('Tồn kho & Thống kê — Xin chào, ' + u.hoTen + '!') : 'Tra cứu tồn kho & Thống kê chi nhánh';
+
+    var cartPill = document.getElementById('dbCartPill');
+    if (cartPill) cartPill.textContent = 'Giỏ: ' + (d.cart ? d.cart.length : 0) + ' mã';
+
+    // KPI 1: In stock SKUs
+    var inStock = 0;
+    items.forEach(function (it) {
+      var s = br ? getBr(it, br) : it.sl;
+      if (s > 0) inStock++;
+    });
+    var pct = items.length ? Math.round((inStock / items.length) * 100) : 0;
+    var k1 = document.getElementById('dbKpiSkus');
+    var k1p = document.getElementById('dbKpiSkuPct');
+    var k1s = document.getElementById('dbKpiSkuSub');
+    if (k1) k1.textContent = inStock.toLocaleString('vi-VN');
+    if (k1p) k1p.textContent = pct + '% sẵn hàng';
+    if (k1s) k1s.textContent = 'Tổng ' + items.length.toLocaleString('vi-VN') + ' mã' + (br ? (' • CN ' + br) : '');
+
+    // KPI 2: Quotes history
+    var hist = [];
+    try { hist = JSON.parse(localStorage.getItem('NSL_QUOTE_HISTORY_V1') || '[]'); } catch (e) {}
+    var seqObj = null;
+    try { seqObj = JSON.parse(localStorage.getItem('NSL_QUOTE_SEQ_V1') || 'null'); } catch (e) {}
+    var k2 = document.getElementById('dbKpiQuotes');
+    var k2s = document.getElementById('dbKpiQuoteSub');
+    if (k2) k2.textContent = String(hist.length);
+    if (k2s) {
+      var nextEl = document.getElementById('qpSoPhieu');
+      k2s.textContent = 'Phiếu kế tiếp: ' + (nextEl && nextEl.value ? nextEl.value : (seqObj ? ('#' + seqObj.seq) : 'Sẵn sàng'));
+    }
+
+    // KPI 3: Current build or latest quote value
+    var buildTotal = 0, buildCnt = 0;
+    build.forEach(function (s) {
+      if (s && s.chosen) { buildTotal += (s.chosen.gia || 0) * (s.qty || 1); buildCnt++; }
+    });
+    var k3 = document.getElementById('dbKpiValue');
+    var k3t = document.getElementById('dbKpiValTag');
+    var k3s = document.getElementById('dbKpiValSub');
+    if (buildTotal > 0) {
+      if (k3) k3.textContent = fmt(buildTotal);
+      if (k3t) k3t.textContent = buildCnt + ' linh kiện';
+      if (k3s) k3s.textContent = 'Cấu hình đang dựng trong Builder';
+    } else if (hist.length > 0) {
+      if (k3) k3.textContent = fmt(hist[0].tongTien || 0);
+      if (k3t) k3t.textContent = hist[0].soPhieu || 'Gần nhất';
+      if (k3s) k3s.textContent = 'Phiếu gần nhất • ' + (hist[0].khach || 'Khách lẻ');
+    } else {
+      if (k3) k3.textContent = '0đ';
+      if (k3t) k3t.textContent = 'Sẵn sàng';
+      if (k3s) k3s.textContent = 'Chưa tạo cấu hình';
+    }
+
+    // Bar Chart (7 main categories)
+    var cats = ['CPU', 'Mainboard', 'RAM', 'VGA', 'SSD', 'Nguồn (PSU)', 'Màn hình'];
+    var shortLbl = { 'Mainboard': 'Main', 'Nguồn (PSU)': 'Nguồn', 'Màn hình': 'LCD' };
+    var modeEl = document.getElementById('dbBarMode');
+    var mode = modeEl ? modeEl.value : 'skus';
+    var stats = cats.map(function (c) {
+      var skus = 0, qty = 0;
+      items.forEach(function (it) {
+        if (it.cat === c) {
+          var s = br ? getBr(it, br) : it.sl;
+          if (s > 0) { skus++; qty += s; }
+        }
+      });
+      return { cat: c, lbl: shortLbl[c] || c, val: mode === 'qty' ? qty : skus, skus: skus, qty: qty };
+    });
+    var maxVal = Math.max.apply(null, stats.map(function (x) { return x.val; }).concat([1]));
+    if (!activeBarCat || !stats.some(function (x) { return x.cat === activeBarCat; })) {
+      var top = stats.slice().sort(function (a, b) { return b.val - a.val; })[0];
+      activeBarCat = top ? top.cat : cats[0];
+    }
+    var barBox = document.getElementById('dbBarChart');
+    if (barBox) {
+      barBox.innerHTML = stats.map(function (st) {
+        var hPct = Math.max(8, Math.round((st.val / maxVal) * 100));
+        var isAct = st.cat === activeBarCat;
+        return '<div class="db-bar-col' + (isAct ? ' active' : '') + '" data-db-cat="' + st.cat + '">' +
+          '<div class="db-bar-tip">' + st.skus + ' mã • ' + st.qty.toLocaleString('vi-VN') + ' cái</div>' +
+          '<div class="db-bar" style="height:' + hPct + '%"></div>' +
+          '<span class="db-bar-lbl">' + st.lbl + '</span>' +
+        '</div>';
+      }).join('');
+      barBox.querySelectorAll('.db-bar-col').forEach(function (col) {
+        col.onclick = function () {
+          activeBarCat = col.dataset.dbCat;
+          renderDashboard();
+        };
+      });
+    }
+
+    // Donut Chart (4 macro groups)
+    var gMap = {
+      'Linh kiện PC': { color: '#40916C', count: 0 },
+      'Màn hình': { color: '#95D5B2', count: 0 },
+      'Thiết bị VP / In': { color: '#D4A373', count: 0 },
+      'Phụ kiện & Khác': { color: '#9CA3AF', count: 0 }
+    };
+    items.forEach(function (it) {
+      var s = br ? getBr(it, br) : it.sl;
+      if (s <= 0) return;
+      if (['CPU', 'Mainboard', 'RAM', 'VGA', 'SSD', 'HDD', 'Nguồn', 'Case', 'Tản nhiệt CPU'].indexOf(it.cat) >= 0) gMap['Linh kiện PC'].count++;
+      else if (it.cat === 'Màn hình') gMap['Màn hình'].count++;
+      else if (['Máy in', 'Mực in', 'Scan / Máy chiếu'].indexOf(it.cat) >= 0) gMap['Thiết bị VP / In'].count++;
+      else gMap['Phụ kiện & Khác'].count++;
+    });
+    var groups = Object.keys(gMap).map(function (k) { return { name: k, color: gMap[k].color, count: gMap[k].count }; });
+    var totalD = groups.reduce(function (a, b) { return a + b.count; }, 0) || 1;
+    var r = 64, cx = 84, cy = 84, C = 2 * Math.PI * r, offset = 0;
+    var circles = groups.map(function (g) {
+      var len = (g.count / totalD) * C;
+      var seg = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + g.color + '" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '"/>';
+      offset += len;
+      return seg;
+    }).join('');
+    var dSvg = document.getElementById('dbDonutSvg');
+    if (dSvg) {
+      dSvg.innerHTML = '<svg width="168" height="168" viewBox="0 0 168 168" style="transform:rotate(-90deg)">' + circles + '</svg>' +
+        '<div class="db-donut-center"><b>' + inStock.toLocaleString('vi-VN') + '</b><span>SKU sẵn hàng</span></div>';
+    }
+    var dLeg = document.getElementById('dbDonutLegend');
+    if (dLeg) {
+      dLeg.innerHTML = groups.map(function (g) {
+        return '<div class="db-leg-item"><span class="db-leg-l"><i class="db-leg-dot" style="background:' + g.color + '"></i>' + g.name + '</span><span class="db-leg-v">' + g.count + '</span></div>';
+      }).join('');
+    }
+
+    // Recent Quotes
+    var qBox = document.getElementById('dbRecentQuotes');
+    if (qBox) {
+      if (!hist.length) {
+        qBox.innerHTML = '<div class="db-mini-row"><span>Chưa có phiếu báo giá nào được xuất trong phiên này.<small>Vào Relaw Builder → Xuất Báo Giá để lưu lịch sử</small></span></div>';
+      } else {
+        qBox.innerHTML = hist.slice(0, 5).map(function (h) {
+          return '<div class="db-mini-row"><div><b>' + (h.soPhieu || '—') + '</b><small>' + (h.khach || 'Khách lẻ') + ' • ' + (h.chiNhanh || '') + ' • ' + (h.time || '') + '</small></div><b>' + fmt(h.tongTien || 0) + '</b></div>';
+        }).join('');
+      }
+    }
+
+    // Low stock alert
+    var lowList = [];
+    var coreCats = ['CPU', 'Mainboard', 'RAM', 'VGA', 'SSD', 'Nguồn'];
+    items.forEach(function (it) {
+      if (coreCats.indexOf(it.cat) < 0) return;
+      var s = br ? getBr(it, br) : it.sl;
+      if (s > 0 && s <= 3) lowList.push({ it: it, sl: s });
+    });
+    lowList.sort(function (a, b) { return a.sl - b.sl; });
+    var lBox = document.getElementById('dbLowStock');
+    var dot = document.getElementById('dbAlertDot');
+    if (dot) dot.style.display = lowList.length ? 'block' : 'none';
+    if (lBox) {
+      if (!lowList.length) {
+        lBox.innerHTML = '<div class="db-mini-row"><span>Các mã linh kiện chính đang dồi dào tồn kho.<small>Không có cảnh báo tồn thấp (≤ 3)</small></span></div>';
+      } else {
+        lBox.innerHTML = lowList.slice(0, 5).map(function (x) {
+          return '<div class="db-mini-row"><div style="min-width:0;overflow:hidden"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + x.it.ma + '</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + x.it.ten + '</small></div><span class="db-badge" style="background:#fef2f2;color:#dc2626">Còn ' + x.sl + '</span></div>';
+        }).join('');
+      }
+    }
+  }
+
+  window.NSL_DASHBOARD_REFRESH = renderDashboard;
+
+  var modeSel = document.getElementById('dbBarMode');
+  if (modeSel) modeSel.onchange = renderDashboard;
+  var qInp = document.getElementById('dbQuickSearch');
+  var qBtn = document.getElementById('dbQuickSearchBtn');
+  function runQuickSearch() {
+    var val = qInp ? qInp.value.trim() : '';
+    switchToTab('tab-tonkho', 'tkSubKho');
+    var stockQ = document.getElementById('q');
+    if (stockQ) {
+      stockQ.value = val;
+      stockQ.dispatchEvent(new Event('input'));
+      stockQ.focus();
+    }
+  }
+  if (qBtn) qBtn.onclick = runQuickSearch;
+  if (qInp) qInp.onkeydown = function (e) { if (e.key === 'Enter') runQuickSearch(); };
+  var goB = document.getElementById('dbGoBuilderBtn');
+  if (goB) goB.onclick = function () { switchToTab('tab-tonkho', 'tkSubAi'); };
+  var syncB = document.getElementById('dbSyncBtn');
+  if (syncB) syncB.onclick = function () { var b = document.getElementById('btnSyncGsheet'); if (b) b.click(); };
+  document.querySelectorAll('[data-jump-tab]').forEach(function (el) {
+    el.onclick = function () { switchToTab(el.dataset.jumpTab, el.dataset.jumpSub || ''); };
+  });
+
+  /* ===== 2. BUTTON RENAMER ===== */
+  var RN_KEY = 'NSL_CUSTOM_BTN_LABELS_V1';
+  var rnMap = {};
+  try { rnMap = JSON.parse(localStorage.getItem(RN_KEY) || '{}') || {}; } catch (e) { rnMap = {}; }
+
+  // Auto-tag main action buttons so they are renameable too
+  ['btnCopyAiBuild', 'btnSelectAllAi', 'btnOpenQuoteModal', 'btnSendAiToHd', 'pickLk', 'pickTong', 'btnSyncGsheet', 'btnResetStock', 'clr', 'cp', 'sendToContract'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && !el.dataset.renameKey) el.dataset.renameKey = 'btn_' + id;
+  });
+
+  function getBtnLabelEl(el) {
+    if (!el) return null;
+    if (el.querySelector('.lbl')) return el.querySelector('.lbl');
+    var wrap = el.closest('.u008');
+    if (wrap && wrap.querySelector('.u008-cmd')) return wrap.querySelector('.u008-cmd');
+    return el;
+  }
+
+  function applyCustomLabels() {
+    document.querySelectorAll('[data-rename-key]').forEach(function (el) {
+      var key = el.dataset.renameKey;
+      var target = getBtnLabelEl(el);
+      if (!target) return;
+      if (!target.dataset.defaultLabel) target.dataset.defaultLabel = target.textContent.trim();
+      if (rnMap[key]) target.textContent = rnMap[key];
+      else target.textContent = target.dataset.defaultLabel;
+    });
+  }
+  applyCustomLabels();
+
+  var toggleBtn = document.getElementById('btnRenameMode');
+  var pop = document.getElementById('rnPopover');
+  var inp = document.getElementById('rnInput');
+  var sub = document.getElementById('rnSub');
+  var activeTarget = null;
+
+  if (toggleBtn) {
+    toggleBtn.onclick = function () {
+      var on = document.body.classList.toggle('rename-mode');
+      toggleBtn.classList.toggle('on', on);
+      toggleBtn.textContent = on ? '✓ Xong đổi tên' : '✏️ Đổi tên nút';
+    };
+  }
+
+  function openRenameModal(el) {
+    if (!el || !pop || !inp) return;
+    activeTarget = el;
+    var labelEl = getBtnLabelEl(el);
+    var cur = labelEl ? labelEl.textContent.trim() : '';
+    var def = (labelEl && labelEl.dataset.defaultLabel) ? labelEl.dataset.defaultLabel : cur;
+    if (sub) sub.textContent = 'Tên gốc: "' + def + '" — nhập tên mới rồi bấm Lưu:';
+    inp.value = cur;
+    pop.classList.add('on');
+    setTimeout(function () { inp.focus(); inp.select(); }, 20);
+  }
+
+  function closeRenameModal() {
+    if (pop) pop.classList.remove('on');
+    activeTarget = null;
+  }
+
+  // Intercept click in rename-mode, or Alt+Click / Right-click anytime
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-rename-key]');
+    if (!el) return;
+    if (document.body.classList.contains('rename-mode') || e.altKey) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openRenameModal(el);
+    }
+  }, true);
+
+  document.addEventListener('contextmenu', function (e) {
+    var el = e.target.closest('[data-rename-key]');
+    if (!el) return;
+    e.preventDefault();
+    openRenameModal(el);
+  });
+
+  var btnSave = document.getElementById('rnSave');
+  var btnCancel = document.getElementById('rnCancel');
+  var btnResetOne = document.getElementById('rnResetOne');
+  var btnResetAll = document.getElementById('rnResetAll');
+
+  function saveCurrentRename() {
+    if (!activeTarget || !inp) return;
+    var val = inp.value.trim();
+    var key = activeTarget.dataset.renameKey;
+    if (val) rnMap[key] = val; else delete rnMap[key];
+    try { localStorage.setItem(RN_KEY, JSON.stringify(rnMap)); } catch (e) {}
+    applyCustomLabels();
+    closeRenameModal();
+  }
+
+  if (btnSave) btnSave.onclick = saveCurrentRename;
+  if (btnCancel) btnCancel.onclick = closeRenameModal;
+  if (inp) inp.onkeydown = function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); saveCurrentRename(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeRenameModal(); }
+  };
+  if (btnResetOne) btnResetOne.onclick = function () {
+    if (!activeTarget) return;
+    delete rnMap[activeTarget.dataset.renameKey];
+    try { localStorage.setItem(RN_KEY, JSON.stringify(rnMap)); } catch (e) {}
+    applyCustomLabels();
+    closeRenameModal();
+  };
+  if (btnResetAll) btnResetAll.onclick = function () {
+    rnMap = {};
+    try { localStorage.removeItem(RN_KEY); } catch (e) {}
+    applyCustomLabels();
+    closeRenameModal();
+  };
+  if (pop) pop.onclick = function (e) { if (e.target === pop) closeRenameModal(); };
+
+  setTimeout(renderDashboard, 80);
 })();
 </script>
 </body>
