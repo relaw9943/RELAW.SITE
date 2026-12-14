@@ -462,12 +462,56 @@ tr.r:hover td{background:#f8f9fc}
 .doc table.head td{vertical-align:middle;padding:0 4pt}
 .doc .rowp{margin:0 0 3pt 24pt}
 .doc .rowp span.k{display:inline-block;min-width:92pt}
+.qp-modal{display:none;position:fixed;inset:0;z-index:300;background:rgba(15,23,42,0.55);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px}
+.qp-dialog{background:#fff;width:min(1120px,98vw);max-height:94vh;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,0.28);display:flex;flex-direction:column;overflow:hidden}
+.qp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #e4e7ef;background:#f8f9fc;flex-wrap:wrap}
+.qp-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qp-head-actions .sm{white-space:nowrap}
+.qp-mobile-tabs{display:none;gap:6px;padding:8px 12px;border-bottom:1px solid #e4e7ef;background:#fff}
+.qp-mobile-tabs button{flex:1;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;font-weight:700;font-size:12.5px;color:#111216;cursor:pointer}
+.qp-mobile-tabs button.on{background:#111216;color:#ffffff;border-color:#111216}
+.qp-body{display:grid;grid-template-columns:280px 1fr;flex:1;min-height:0;overflow:hidden}
+.qp-form{padding:14px;border-right:1px solid #e4e7ef;overflow-y:auto;background:#fbfcfe;display:flex;flex-direction:column;gap:8px}
+.qp-stage{padding:18px;overflow:auto;background:#e2e8f0;-webkit-overflow-scrolling:touch}
 @media (max-width:980px){
   #tab-hopdong .hd-wrap{height:auto}
   #tab-hopdong .hd-layout{grid-template-columns:1fr;display:block}
   #tab-hopdong .panel{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
   #tab-hopdong .stage{overflow:visible;padding:10px}
   #tab-hopdong .paper{width:100%;min-height:0;padding:14px}
+}
+@media (max-width:860px){
+  body{flex-direction:column}
+  .app-sidebar{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:calc(60px + env(safe-area-inset-bottom));flex-direction:row;padding:4px 8px calc(4px + env(safe-area-inset-bottom));gap:4px;z-index:60;border-top:1px solid rgba(255,255,255,0.12)}
+  .app-brand,.sb-brand{margin-bottom:0;margin-right:4px}
+  .sb-avatar{width:34px;height:34px;border-radius:10px}
+  .sb-nav,.nav-center{flex-direction:row;gap:2px;justify-content:space-around}
+  .sb-foot{display:none}
+  .tab-btn{width:auto;min-width:62px;min-height:48px;margin-left:0;padding:4px 8px;border-radius:12px}
+  .tab-btn.active::before,.tab-btn.active::after{display:none}
+  .app-main{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .app-topbar{padding:10px 14px;flex-wrap:wrap;gap:6px}
+  .app-topbar h1{font-size:17px}
+  .tk-wrap{padding:12px}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .drop-grid{grid-template-columns:1fr}
+  .ai-input-area{grid-template-columns:1fr!important}
+  #aiPrompt,#q,.row-search-inp,#aiAddSearch,.qp-form input,.qp-form textarea{font-size:16px!important}
+  .qp-modal{padding:0}
+  .qp-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
+  .qp-head{padding:10px 12px}
+  .qp-head-sub{display:none}
+  .qp-mobile-tabs{display:flex}
+  .qp-body{grid-template-columns:1fr;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .qp-form{border-right:0;overflow:visible}
+  .qp-stage{display:none;padding:8px;overflow-x:auto}
+  .qp-body.show-preview .qp-form{display:none}
+  .qp-body.show-preview .qp-stage{display:block}
+  #quotePreviewPaper{width:100%!important;min-height:0!important;padding:10px!important;font-size:9.5px!important}
+  #quotePreviewPaper table{font-size:8.5px!important}
+  #quotePreviewPaper input[data-qck]{width:46px!important;font-size:9px!important}
+  .ai-img-zone{width:100%!important}
+  .ai-mode-btn{white-space:nowrap!important}
 }
 @media print{
   @page{size:A4;margin:18mm 20mm}
@@ -1012,21 +1056,25 @@ tr.r:hover td{background:#f8f9fc}
   </div>
 </div>
 
-<div id="quotePreviewModal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(15,23,42,0.55);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;width:min(1120px,98vw);max-height:94vh;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,0.28);display:flex;flex-direction:column;overflow:hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #e4e7ef;background:#f8f9fc">
+<div id="quotePreviewModal" class="qp-modal">
+  <div class="qp-dialog">
+    <div class="qp-head">
       <div>
         <b style="font-size:15px;color:#111216">Xem trước &amp; Xuất Báo Giá Ngôi Sao</b>
-        <span style="font-size:12px;color:#64748b;margin-left:8px">Nhập thông tin khách &amp; chiết khấu (tùy chọn) → In PDF hoặc Lưu file Word (.doc)</span>
+        <span class="qp-head-sub" style="font-size:12px;color:#64748b;margin-left:8px">Nhập thông tin khách &amp; chiết khấu (tùy chọn) → In PDF hoặc Lưu file Word (.doc)</span>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button type="button" class="sm" id="btnQuotePrint" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700">🖨 In / Lưu PDF</button>
-        <button type="button" class="sm" id="btnQuoteWord" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:700">💾 Lưu file Word (.doc)</button>
+      <div class="qp-head-actions">
+        <button type="button" class="sm" id="btnQuotePrint" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700">🖨 In PDF</button>
+        <button type="button" class="sm" id="btnQuoteWord" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:700">💾 Lưu Word</button>
         <button type="button" class="sm" id="btnQuoteClose">Đóng</button>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:280px 1fr;flex:1;min-height:0;overflow:hidden">
-      <div style="padding:14px;border-right:1px solid #e4e7ef;overflow-y:auto;background:#fbfcfe;display:flex;flex-direction:column;gap:8px">
+    <div class="qp-mobile-tabs" id="qpMobileTabs">
+      <button type="button" class="on" data-qtab="form">📝 Nhập thông tin</button>
+      <button type="button" data-qtab="preview">📄 Xem trước A4</button>
+    </div>
+    <div class="qp-body" id="qpBody">
+      <div class="qp-form">
         <label style="font-size:12px;color:#475569">Số phiếu<input id="qpSoPhieu" type="text" placeholder="VD: 7SO612070295" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px"></label>
         <label style="font-size:12px;color:#475569">Ngày báo giá<input id="qpNgay" type="text" placeholder="dd/mm/yyyy" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px"></label>
         <label style="font-size:12px;color:#475569">Tên khách hàng / NCC<input id="qpKhach" type="text" placeholder="Nhập tên công ty hoặc khách..." style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px"></label>
@@ -1037,9 +1085,9 @@ tr.r:hover td{background:#f8f9fc}
         <label style="font-size:12px;color:#475569">Tên người lập (cuối trang)<input id="qpSaleName" type="text" placeholder="VD: 02O7C Phạm Minh Tâm" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px"></label>
         <hr style="border:0;border-top:1px solid #e4e7ef;margin:4px 0">
         <label style="font-size:12px;color:#c2410c;font-weight:700">Chiết khấu / Giảm giá tổng (VNĐ)<input id="qpGlobalCk" type="number" min="0" step="10000" value="0" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #fdba74;border-radius:8px;font-size:13px;font-weight:700;color:#c2410c;background:#fff7ed"></label>
-        <div style="font-size:11.5px;color:#64748b">Bạn cũng có thể nhập giảm giá <b>CK</b> riêng từng dòng ngay trên bảng bên phải.</div>
+        <div style="font-size:11.5px;color:#64748b">Bạn cũng có thể nhập giảm giá <b>CK</b> riêng từng dòng ngay trên bảng xem trước.</div>
       </div>
-      <div style="padding:18px;overflow:auto;background:#e2e8f0">
+      <div class="qp-stage">
         <div id="quotePreviewPaper" style="background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto;padding:14mm 14mm;box-shadow:0 8px 28px rgba(0,0,0,0.16);font-family:'Times New Roman',Arial,sans-serif;font-size:11.5px;line-height:1.35"></div>
       </div>
     </div>
@@ -15724,6 +15772,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     byId('btnQuoteClose').onclick = () => { modal.style.display = 'none'; };
     modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+    const qpBody = byId('qpBody');
+    document.querySelectorAll('#qpMobileTabs button').forEach(tb => {
+      tb.onclick = () => {
+        document.querySelectorAll('#qpMobileTabs button').forEach(b => b.classList.remove('on'));
+        tb.classList.add('on');
+        if (qpBody) qpBody.classList.toggle('show-preview', tb.dataset.qtab === 'preview');
+      };
+    });
     ['qpSoPhieu', 'qpNgay', 'qpKhach', 'qpDiaChi', 'qpDiDong', 'qpDienGiai', 'qpSalePhone', 'qpSaleName', 'qpGlobalCk'].forEach(id => {
       const el = byId(id);
       if (el) el.addEventListener('input', renderQuotePreview);
