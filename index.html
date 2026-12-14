@@ -504,12 +504,11 @@ tr.r:hover td{background:#f8f9fc}
   .qp-mobile-tabs{display:flex}
   .qp-body{grid-template-columns:1fr;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .qp-form{border-right:0;overflow:visible}
-  .qp-stage{display:none;padding:8px;overflow-x:auto}
+  .qp-stage{display:none;padding:8px;overflow-x:hidden;overflow-y:auto}
   .qp-body.show-preview .qp-form{display:none}
   .qp-body.show-preview .qp-stage{display:block}
-  #quotePreviewPaper{width:100%!important;min-height:0!important;padding:10px!important;font-size:9.5px!important}
-  #quotePreviewPaper table{font-size:8.5px!important}
-  #quotePreviewPaper input[data-qck]{width:46px!important;font-size:9px!important}
+  #qpScaleWrap{margin:0 auto;overflow:hidden}
+  #quotePreviewPaper{width:794px!important;min-height:0!important;margin:0!important;padding:12mm!important}
   .ai-img-zone{width:100%!important}
   .ai-mode-btn{white-space:nowrap!important}
 }
@@ -1087,8 +1086,10 @@ tr.r:hover td{background:#f8f9fc}
         <label style="font-size:12px;color:#c2410c;font-weight:700">Chiết khấu / Giảm giá tổng (VNĐ)<input id="qpGlobalCk" type="number" min="0" step="10000" value="0" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid #fdba74;border-radius:8px;font-size:13px;font-weight:700;color:#c2410c;background:#fff7ed"></label>
         <div style="font-size:11.5px;color:#64748b">Bạn cũng có thể nhập giảm giá <b>CK</b> riêng từng dòng ngay trên bảng xem trước.</div>
       </div>
-      <div class="qp-stage">
-        <div id="quotePreviewPaper" style="background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto;padding:14mm 14mm;box-shadow:0 8px 28px rgba(0,0,0,0.16);font-family:'Times New Roman',Arial,sans-serif;font-size:11.5px;line-height:1.35"></div>
+      <div class="qp-stage" id="qpStage">
+        <div id="qpScaleWrap">
+          <div id="quotePreviewPaper" style="background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto;padding:14mm 14mm;box-shadow:0 8px 28px rgba(0,0,0,0.16);font-family:'Times New Roman',Arial,sans-serif;font-size:11.5px;line-height:1.35"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -15716,6 +15717,26 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       `;
     }
 
+    function fitQuotePaperToMobile() {
+      const wrap = byId('qpScaleWrap');
+      const stage = byId('qpStage');
+      if (!wrap || !stage) return;
+      if (window.innerWidth > 860) {
+        paper.style.transform = '';
+        paper.style.transformOrigin = '';
+        wrap.style.width = '';
+        wrap.style.height = '';
+        return;
+      }
+      const avail = Math.max(280, stage.clientWidth - 16);
+      const baseW = 794;
+      const scale = Math.min(1, avail / baseW);
+      paper.style.transformOrigin = 'top left';
+      paper.style.transform = `scale(${scale})`;
+      wrap.style.width = Math.round(baseW * scale) + 'px';
+      wrap.style.height = Math.round(paper.offsetHeight * scale) + 'px';
+    }
+
     function renderQuotePreview() {
       paper.innerHTML = buildQuoteHtml(false);
       paper.querySelectorAll('[data-qck]').forEach(inp => {
@@ -15726,6 +15747,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
           renderQuotePreview();
         };
       });
+      requestAnimationFrame(fitQuotePaperToMobile);
     }
 
     const SEQ_KEY = 'NSL_QUOTE_SEQ_V1';
@@ -15778,8 +15800,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         document.querySelectorAll('#qpMobileTabs button').forEach(b => b.classList.remove('on'));
         tb.classList.add('on');
         if (qpBody) qpBody.classList.toggle('show-preview', tb.dataset.qtab === 'preview');
+        if (tb.dataset.qtab === 'preview') requestAnimationFrame(fitQuotePaperToMobile);
       };
     });
+    window.addEventListener('resize', fitQuotePaperToMobile);
     ['qpSoPhieu', 'qpNgay', 'qpKhach', 'qpDiaChi', 'qpDiDong', 'qpDienGiai', 'qpSalePhone', 'qpSaleName', 'qpGlobalCk'].forEach(id => {
       const el = byId(id);
       if (el) el.addEventListener('input', renderQuotePreview);
