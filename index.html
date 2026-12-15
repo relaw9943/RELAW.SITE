@@ -373,6 +373,23 @@ tr.r:hover td{background:#f8f9fc}
   .tab-btn{width:auto;height:38px;margin-left:0;padding:6px 10px;border-radius:10px;flex-direction:row}
   .tab-btn.active::before,.tab-btn.active::after{display:none}
   .cart{left:12px;right:12px}
+  /* Gom gọn bảng báo giá AI trên điện thoại — vừa 1 trang nhìn */
+  .ai-build-table thead{display:none}
+  .ai-build-table,.ai-build-table tbody,.ai-build-table tfoot{display:block;width:100%}
+  .ai-build-table tbody tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:3px 6px;padding:7px 9px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .ai-build-table tbody td{display:block;padding:0!important;border:0!important;font-size:12px}
+  .ai-build-table tbody td:nth-child(1){grid-column:1/3;font-weight:700;font-size:12px;display:flex;align-items:center;gap:6px}
+  .ai-build-table tbody td:nth-child(1) .nm{font-weight:400;font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .ai-build-table tbody td:nth-child(7){grid-column:3;grid-row:1;text-align:right;font-weight:700;font-size:12.5px;color:#ea580c}
+  .ai-build-table tbody td:nth-child(2){grid-column:1/4;font-size:11.5px}
+  .ai-build-table tbody td:nth-child(2) .nm,.ai-build-table tbody td:nth-child(2) .slot-note,.ai-build-table tbody td:nth-child(4),.ai-build-table tbody td:nth-child(3) .row-search-inp{display:none}
+  .ai-build-table tbody td:nth-child(3){grid-column:1/2}
+  .ai-build-table tbody td:nth-child(3) .alt-select{width:100%;max-width:100%;font-size:11px;padding:3px 6px}
+  .ai-build-table tbody td:nth-child(5){grid-column:2;text-align:center}
+  .ai-build-table tbody td:nth-child(5) .qty-mini{width:38px;padding:2px;font-size:11.5px}
+  .ai-build-table tbody td:nth-child(6){grid-column:3;text-align:right;font-size:11px;color:#64748b}
+  .ai-build-table tfoot tr{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px}
+  .ai-build-table tfoot td{border:0!important;padding:0!important}
 }
 @media (max-width:560px){
   .kpi-grid{grid-template-columns:1fr}
@@ -16149,7 +16166,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     if (!modal || !paper || !openBtn) return;
 
     const getVal = id => (byId(id)?.value || '').trim();
-    const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
+    const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('en-US');
     const toWords = n => (window.NSL_CONTRACT && window.NSL_CONTRACT.words) ? window.NSL_CONTRACT.words(n) : (fmtNum(n) + ' đồng chẵn');
     const logoSrc = (window.NSL_CONTRACT && window.NSL_CONTRACT.logo) || '';
 
@@ -16210,72 +16227,87 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const finalTotal = Math.max(0, sumItems - globalCk);
 
       return `
+        <div style="font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11px;line-height:1.35">
         <table style="width:100%;border-collapse:collapse;margin-bottom:8px">
           <tr>
-            <td style="width:45%;vertical-align:top">
-              ${logoSrc ? `<img src="${logoSrc}" style="height:44px;display:block;margin-bottom:4px" alt="STAR">` : '<b style="font-size:20px;color:#d92d20">STAR</b>'}
-              ${salePhone ? `<div style="font-weight:700;font-size:12px">${esc(salePhone)}</div>` : ''}
+            <td style="width:48%;vertical-align:top">
+              <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+                ${logoSrc ? `<img src="${logoSrc}" style="height:44px;display:block" alt="STAR">` : '<b style="font-size:20px;color:#d92d20">STAR</b>'}
+                ${salePhone ? `<span style="font-size:11.5px;color:#000;padding-bottom:2px">${esc(salePhone)}</span>` : ''}
+              </div>
               ${useMstStamp && stamps.mst ? `<img src="${stamps.mst}" style="height:46px;display:block;margin-top:4px;opacity:0.92" alt="Dấu MST">` : ''}
             </td>
-            <td style="width:55%;text-align:center;vertical-align:top">
-              <div style="font-size:18px;font-weight:700;letter-spacing:.3px">BẢNG BÁO GIÁ NGÔI SAO</div>
-              <div style="font-size:12px;margin-top:4px">Số phiếu: <b>${esc(soPhieu || '....................')}</b></div>
-              <div style="font-size:12px">Ngày: <b>${esc(ngay || '..../..../......')}</b></div>
+            <td style="width:52%;vertical-align:top">
+              <div style="text-align:center;font-size:16.5px;font-weight:700;letter-spacing:.2px">BẢNG BÁO GIÁ NGÔI SAO</div>
+              <table style="margin:4px auto 0;border-collapse:collapse;font-size:11px">
+                <tr>
+                  <td style="padding:1px 14px 1px 0">Số phiếu:</td>
+                  <td style="padding:1px 0;font-weight:700">${esc(soPhieu || '....................')}</td>
+                </tr>
+                <tr>
+                  <td style="padding:1px 14px 1px 0">Ngày:</td>
+                  <td style="padding:1px 0;font-weight:700">${esc(ngay || '..../..../......')}</td>
+                </tr>
+              </table>
             </td>
           </tr>
         </table>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:12px">
+        <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:11px">
           <tr>
-            <td style="width:14%;padding:2px 0;vertical-align:top">Tên NCC/Khách:</td>
-            <td style="width:54%;padding:2px 6px;font-weight:700">${esc(khach)}</td>
-            <td style="width:10%;padding:2px 0;vertical-align:top">Di động:</td>
-            <td style="width:22%;padding:2px 4px">${esc(diDong)}</td>
+            <td style="width:86px;padding:2px 0;vertical-align:top">Tên NCC:</td>
+            <td style="padding:2px 6px;vertical-align:top">: ${esc(khach)}</td>
+            <td style="width:60px;padding:2px 0;vertical-align:top">Di động:</td>
+            <td style="width:120px;padding:2px 4px;vertical-align:top">${esc(diDong)}</td>
           </tr>
           <tr>
             <td style="padding:2px 0;vertical-align:top">Địa chỉ:</td>
-            <td colspan="3" style="padding:2px 6px">${esc(diaChi)}</td>
+            <td colspan="3" style="padding:2px 6px">: ${esc(diaChi)}</td>
           </tr>
           <tr>
             <td style="padding:2px 0;vertical-align:top">Diễn giải:</td>
-            <td colspan="3" style="padding:2px 6px;font-weight:700">${dienGiai}</td>
+            <td colspan="3" style="padding:2px 6px">${dienGiai}</td>
           </tr>
         </table>
-        <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:11px">
+        <table border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:10.5px;font-family:Arial,Helvetica,sans-serif">
           <thead>
-            <tr style="background:#f3f4f6;font-weight:700;text-align:center">
-              <th style="width:28px">STT</th>
-              <th style="width:108px">Mã hàng</th>
-              <th>Tên, quy cách hàng hóa</th>
-              <th style="width:58px">Kho</th>
-              <th style="width:34px">ĐVT</th>
-              <th style="width:32px">S.L</th>
-              <th style="width:72px">Đơn giá</th>
-              <th style="width:72px">CK</th>
-              <th style="width:78px">Tổng tiền</th>
-              <th style="width:62px">Ghi chú:</th>
+            <tr style="background:#fff;font-weight:700;text-align:center">
+              <th style="width:26px;border:1px solid #000">STT</th>
+              <th style="width:104px;border:1px solid #000">Mã hàng</th>
+              <th style="border:1px solid #000">Tên, quy cách hàng hóa</th>
+              <th style="width:58px;border:1px solid #000">Kho</th>
+              <th style="width:32px;border:1px solid #000">ĐVT</th>
+              <th style="width:32px;border:1px solid #000">S.L</th>
+              <th style="width:68px;border:1px solid #000">Đơn giá</th>
+              <th style="width:64px;border:1px solid #000">CK</th>
+              <th style="width:74px;border:1px solid #000">Tổng tiền</th>
+              <th style="width:58px;border:1px solid #000">Ghi chú:</th>
             </tr>
           </thead>
           <tbody>
             ${trs}
             ${ckRow}
             <tr style="font-weight:700">
-              <td colspan="5" style="text-align:right">Total QTY</td>
-              <td style="text-align:center">${totalQty}</td>
-              <td colspan="2"></td>
-              <td style="text-align:right;font-size:12px">${fmtNum(finalTotal)}</td>
-              <td></td>
+              <td colspan="5" style="text-align:right;border:1px solid #000">Total QTY</td>
+              <td style="text-align:center;border:1px solid #000">${totalQty.toFixed(2).replace('.', ',')}</td>
+              <td colspan="2" style="border:1px solid #000"></td>
+              <td style="text-align:right;font-size:11px;border:1px solid #000">${fmtNum(finalTotal)}</td>
+              <td style="border:1px solid #000"></td>
+            </tr>
+            <tr>
+              <td colspan="10" style="border:1px solid #000;padding:5px 7px;font-style:italic;font-size:11px">
+                Bằng chữ: ${esc(toWords(finalTotal))}
+              </td>
             </tr>
           </tbody>
         </table>
-        <div style="margin-top:8px;font-size:12px"><i>Bằng chữ: <b>${esc(toWords(finalTotal))}</b></i></div>
-        <table style="width:100%;border-collapse:collapse;margin-top:18px;text-align:center;font-size:12px">
+        <table style="width:100%;border-collapse:collapse;margin-top:16px;text-align:center;font-size:11.5px">
           <tr>
             <td style="width:33%;vertical-align:top"><b>Thủ trưởng đơn vị</b><br><i>(Ký và ghi rõ họ tên)</i>${useRoundStamp && stamps.round ? `<img src="${stamps.round}" style="height:92px;display:block;margin:6px auto 0;opacity:0.92" alt="Dấu tròn">` : ''}</td>
-            <td style="width:33%;vertical-align:top"><b>Người giao hàng</b><br><i>(Ký và ghi rõ họ tên)</i></td>
+            <td style="width:33%;vertical-align:top"><b>Người giao hàng</b><br><i>(Ký và ghi rõ họ tên)</i>${saleName ? `<div style="margin-top:42px;font-size:11.5px;font-weight:400">${esc(saleName)}</div>` : ''}</td>
             <td style="width:34%;vertical-align:top"><b>(Kiểm tra và ký nhận)</b><br><i>(Kiểm tra và ký nhận)</i></td>
           </tr>
         </table>
-        ${saleName ? `<div style="text-align:center;margin-top:34px;font-size:12px;font-weight:600">${esc(saleName)}</div>` : ''}
+        </div>
       `;
     }
 
@@ -16419,7 +16451,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     byId('btnQuotePrint').onclick = () => {
       const w = window.open('', '_blank', 'width=960,height=780');
       if (!w) { alert('Trình duyệt đang chặn cửa sổ in popup.'); return; }
-      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bảng Báo Giá Ngôi Sao</title><style>@page{size:A4;margin:0}body{font-family:"Times New Roman",Arial,sans-serif;margin:0;padding:12mm 14mm;color:#000}table{border-collapse:collapse}</style></head><body>${buildQuoteHtml(true)}</body></html>`);
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bảng Báo Giá Ngôi Sao</title><style>@page{size:A4;margin:0}body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:12mm 14mm;color:#000}table{border-collapse:collapse}</style></head><body>${buildQuoteHtml(true)}</body></html>`);
       w.document.close();
       w.focus();
       setTimeout(() => w.print(), 250);
@@ -16427,7 +16459,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     };
 
     byId('btnQuoteWord').onclick = () => {
-      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Bảng Báo Giá Ngôi Sao</title><style>body{font-family:"Times New Roman",Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}</style></head><body>${buildQuoteHtml(true)}</body></html>`;
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Bảng Báo Giá Ngôi Sao</title><style>body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt}table{border-collapse:collapse}</style></head><body>${buildQuoteHtml(true)}</body></html>`;
       const blob = new Blob(['\ufeff' + html], { type: 'application/msword;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
