@@ -1301,6 +1301,11 @@ body.rename-mode [data-rename-key]{
             <button class="sm pri" id="btnSendAiToHd">Đưa toàn bộ sang Hợp đồng →</button>
           </div>
         </div>
+        <div id="pendingSoBar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:var(--card-soft);border:1px dashed var(--line-strong)">
+          <input type="text" id="soQuoteName" placeholder="Số SO / Tên khách treo báo giá (tự xóa sau 3 ngày)..." style="flex:1;min-width:200px;padding:5px 9px;border-radius:8px;border:1px solid var(--line-strong);font-size:12px">
+          <button type="button" class="sm" id="btnSavePendingSo" style="background:#ecfdf5;border-color:rgba(16,185,129,0.5);color:#047857;font-weight:700">💾 Lưu SO treo</button>
+          <div id="pendingSoList" style="display:flex;gap:6px;flex-wrap:wrap;width:100%"></div>
+        </div>
 
         <div style="overflow-x:auto">
           <table class="ai-build-table">
@@ -12270,8 +12275,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const canonicalSku = ma.replace(/\.TT2?$/i, '');
       const sl = +r[3] || 0;
       const gia = +r[4] || 0;
-      if (!m[ma]) m[ma] = { ma, canonicalSku, ten, is2nd, isEolOrDemo, stockGroup, sl: 0, gia, k: {} };
+      const invName = String(r[6] || '').trim();
+      if (!m[ma]) m[ma] = { ma, canonicalSku, ten, invoiceName: invName, is2nd, isEolOrDemo, stockGroup, sl: 0, gia, k: {} };
       if (ten && !m[ma].ten) m[ma].ten = ten;
+      if (invName && !m[ma].invoiceName) m[ma].invoiceName = invName;
       if (is2nd) m[ma].is2nd = true;
       if (isEolOrDemo) m[ma].isEolOrDemo = true;
       m[ma].sl += sl;
@@ -12407,12 +12414,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const isEolOrDemo = !!(l?.isEolOrDemo || t?.isEolOrDemo);
       const stockGroup = l?.stockGroup || t?.stockGroup || '';
       const canonicalSku = l?.canonicalSku || t?.canonicalSku || ma.replace(/\.TT2?$/i, '');
+      const invoiceName = l?.invoiceName || t?.invoiceName || '';
       const cat = detectCategory(ma, ten);
       const itemSpecs = extractSpecs(cat, ma, ten, is2nd);
       if (isEolOrDemo) { itemSpecs.isEolOrDemo = true; itemSpecs.tags.push('EOL/Demo'); }
       if (stockGroup && stockGroup !== 'Linh kiện') itemSpecs.tags.push(stockGroup);
       merged[ma] = {
-        ma, canonicalSku, ten, is2nd, isEolOrDemo, stockGroup, cat,
+        ma, canonicalSku, ten, invoiceName, is2nd, isEolOrDemo, stockGroup, cat,
         specs: itemSpecs,
         sl, gia, k,
         sourceType, sourceLabel,
@@ -12548,7 +12556,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         grid = parseCsvGrid(csvText);
       }
       if (!grid || grid.length < 2) throw new Error('Sheet trống');
-      let hdr = 0, cK = 0, cM = 1, cT = 2, cS = 3, cG = 4;
+      let hdr = 0, cK = 0, cM = 1, cT = 2, cS = 3, cG = 4, cInv = -1;
       for (let i = 0; i < Math.min(grid.length, 15); i++) {
         const h = (grid[i] || []).map(x => foldVi(String(x || '').trim()));
         const mIdx = h.findIndex(c => /^(sku|ma(\s*hang|\s*sp)?)$/.test(c));
@@ -12557,7 +12565,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
           cK = h.findIndex(c => /^(kho|chi\s*nhanh|cn)$/.test(c));
           cT = h.findIndex(c => /^(ten|ten\s*hang|san\s*pham|quy\s*cach)/.test(c));
           cS = h.findIndex(c => /^(sl|so\s*luong|ton|ton\s*kho)$/.test(c));
-          cG = h.findIndex(c => /^(gia|gia\s*ban|don\s*gia)/.test(c));
+          cG = h.findIndex(c => /(?:gia\s*ban\s*le|gia\s*le|ban\s*le|don\s*gia|gia\s*ban|\bgia\b|retail)/.test(c) && !/nhap|von|si/.test(c));
+          cInv = h.findIndex(c => /xuat\s*hoa\s*don|hoa\s*don|\bxhd\b|ten\s*hd/.test(c));
           break;
         }
       }
@@ -12573,7 +12582,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
           cT >= 0 ? String(r[cT] || '').trim() : '',
           cS >= 0 ? parseExcelNum(r[cS]) : 0,
           cG >= 0 ? parseExcelNum(r[cG]) : 0,
-          ''
+          '',
+          cInv >= 0 ? String(r[cInv] || '').trim() : ''
         ]);
       }
       if (!rows.length) throw new Error('Không đọc được dòng SKU nào từ Google Sheet');
@@ -16152,7 +16162,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     if (chosenSlots.length && window.NSL_CONTRACT) {
       window.NSL_CONTRACT.addItems(chosenSlots.map(s => ({
         code: s.chosen.ma,
-        name: s.chosen.ten,
+        name: s.chosen.invoiceName ? s.chosen.invoiceName : (s.chosen.ten + ' (NO INFO)'),
         unit: 'Cái',
         qty: s.qty || 1,
         price: s.chosen.gia || 0
@@ -16160,6 +16170,101 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       document.querySelector('[data-tab="tab-hopdong"]').click();
     }
   };
+
+  // Lưu SO treo báo giá (tự xóa sau 3 ngày)
+  (function initPendingSoQuotes() {
+    const SO_KEY = 'nsl_pending_so_quotes_v1';
+    const TTL_MS = 3 * 24 * 60 * 60 * 1000;
+    const listEl = document.getElementById('pendingSoList');
+    const nameInp = document.getElementById('soQuoteName');
+    const btnSave = document.getElementById('btnSavePendingSo');
+    if (!listEl || !btnSave) return;
+
+    function loadActiveSos() {
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem(SO_KEY) || '[]'); } catch (e) {}
+      const now = Date.now();
+      const valid = Array.isArray(arr) ? arr.filter(x => x && x.savedAt && (now - x.savedAt) < TTL_MS) : [];
+      if (valid.length !== arr.length) {
+        try { localStorage.setItem(SO_KEY, JSON.stringify(valid)); } catch (e) {}
+      }
+      return valid;
+    }
+
+    function renderSos() {
+      const sos = loadActiveSos();
+      if (!sos.length) {
+        listEl.innerHTML = '<span style="font-size:11.5px;color:var(--mute)">Chưa có SO treo nào (tự động xóa sau 3 ngày).</span>';
+        return;
+      }
+      const now = Date.now();
+      listEl.innerHTML = sos.map((so, idx) => {
+        const remHrs = Math.max(1, Math.ceil((TTL_MS - (now - so.savedAt)) / 3600000));
+        const remTxt = remHrs >= 24 ? `${Math.floor(remHrs / 24)}n${remHrs % 24}g` : `${remHrs}g`;
+        return `<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line-strong);font-size:11.5px">
+          <b>${esc(so.label)}</b>
+          <span style="color:var(--mute)">(${so.items.length} món • ${fmt(so.total)} • còn ${remTxt})</span>
+          <button type="button" class="sm" data-so-load="${idx}" style="padding:2px 7px;font-size:11px">Nạp</button>
+          <button type="button" class="sm" data-so-del="${idx}" style="padding:2px 6px;font-size:11px;color:#ef4444">×</button>
+        </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-so-load]').forEach(b => {
+        b.onclick = () => {
+          const all = loadActiveSos();
+          const so = all[+b.dataset.soLoad];
+          if (!so) return;
+          if (so.prompt && $('#aiPrompt')) $('#aiPrompt').value = so.prompt;
+          CURRENT_BUILD = so.items.map(it => ({
+            cat: it.cat,
+            keyText: it.keyText || '',
+            reqMeta: it.reqMeta || {},
+            qty: it.qty || 1,
+            chosen: ITEM_MAP[it.sku] || it.fallbackItem || null,
+            alternatives: ITEM_MAP[it.sku] ? [ITEM_MAP[it.sku]] : [],
+            notes: it.notes || []
+          }));
+          renderAiBuildTable();
+        };
+      });
+      listEl.querySelectorAll('[data-so-del]').forEach(b => {
+        b.onclick = () => {
+          const all = loadActiveSos();
+          all.splice(+b.dataset.soDel, 1);
+          try { localStorage.setItem(SO_KEY, JSON.stringify(all)); } catch (e) {}
+          renderSos();
+        };
+      });
+    }
+
+    btnSave.onclick = () => {
+      const chosen = CURRENT_BUILD.filter(s => s.chosen);
+      if (!chosen.length) { alert('Chưa có cấu hình nào để lưu SO treo!'); return; }
+      const label = (nameInp?.value || '').trim() || ('SO ' + new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }));
+      const total = chosen.reduce((a, s) => a + (s.chosen.gia || 0) * (s.qty || 1), 0);
+      const sos = loadActiveSos();
+      sos.unshift({
+        label,
+        savedAt: Date.now(),
+        total,
+        prompt: $('#aiPrompt')?.value || '',
+        items: chosen.map(s => ({
+          cat: s.cat,
+          keyText: s.keyText,
+          reqMeta: s.reqMeta,
+          qty: s.qty || 1,
+          sku: s.chosen.ma,
+          notes: s.notes || [],
+          fallbackItem: { ma: s.chosen.ma, ten: s.chosen.ten, invoiceName: s.chosen.invoiceName || '', gia: s.chosen.gia || 0, sl: s.chosen.sl || 0, cat: s.chosen.cat, specs: s.chosen.specs || { tags: [] }, k: s.chosen.k || {} }
+        }))
+      });
+      try { localStorage.setItem(SO_KEY, JSON.stringify(sos.slice(0, 30))); } catch (e) {}
+      if (nameInp) nameInp.value = '';
+      renderSos();
+    };
+
+    renderSos();
+  })();
 
   // Chế độ Full PC / Tự động / Chỉ LK + phím Enter chạy ngay
   document.querySelectorAll('.ai-mode-btn').forEach(btn => {
@@ -16555,7 +16660,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     if (list.length && window.NSL_CONTRACT) {
       window.NSL_CONTRACT.addItems(list.map(it => ({
         code: it.ma,
-        name: it.ten,
+        name: it.invoiceName ? it.invoiceName : (it.ten + ' (NO INFO)'),
         unit: 'Cái',
         qty: 1,
         price: it.gia || 0
@@ -16656,7 +16761,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         <td><span style="font-size:12px;background:#f1f5f9;color:#334155;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap">${esc(it.cat)}</span></td>
         <td class="nm">${esc(it.ten)}${extraInfo}</td>
         <td class="n ${sl <= 0 ? 'z' : ''}">${sl.toLocaleString('vi-VN')}</td>
-        <td class="n" style="color:#fff;font-weight:600">${fmt(it.gia)}</td>
+        <td class="n" style="color:var(--ink);font-weight:700">${fmt(it.gia)}</td>
         <td><button class="add ${ins ? 'in' : ''}" data-a="${esc(it.ma)}">${ins ? 'Đã chọn' : 'Chọn'}</button></td>
       </tr>`;
       if (OPEN_SKU === it.ma) {
