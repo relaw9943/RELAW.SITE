@@ -11329,7 +11329,18 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       .replace(/\b([a-z]{0,4}\d)[s5][o0]w\b/gi, '$150W')
       .replace(/\b([4-9])[s5][o0]w\b/gi, '$150W')
       .replace(/\bù\s*cứng\b/gi, 'Ổ cứng')
-      .replace(/\$\.(\d\s*ghz)/gi, '5.$1');
+      .replace(/\$\.(\d\s*ghz)/gi, '5.$1')
+      .replace(/\b1([3579])-(\d{4,5}[a-z]*)\b/gi, 'I$1-$2')
+      .replace(/\b(?:AIN|MA1N)\s+(?=(?:ASUS|MSI|GIGABYTE|ASROCK|COLORFUL))/gi, 'MAIN ')
+      .replace(/(?:^|\s)[?¿]?U\s+(?=INTEL\b|AMD\b|CORE\b|RYZEN\b)/gi, ' CPU ')
+      .replace(/\bAM\s+(?=(?:VSP|KINGMAX|CORSAIR|ADATA|G\.?SKILL|TEAM|KINGSTON|CRUCIAL)\b)/gi, 'RAM ')
+      .replace(/\bNTEL\b/gi, 'INTEL')
+      .replace(/\bsD\s+(?=NVME|SATA|M\.?2)/gi, 'SSD ')
+      .replace(/\bGU[OÔỒ]N\b/gi, 'NGUỒN')
+      .replace(/(?:^|\s)[ỎO]\s+(?=CASE\b)/gi, ' VỎ ')
+      .replace(/\bAN\s+NHI[EỆ]T\b/gi, 'TẢN NHIỆT')
+      .replace(/\bAN\s+H[IÌ]NH\b/gi, 'MÀN HÌNH')
+      .replace(/(^|\s)[I|](?=(?:NGU[OÔỒ]N|V[OỎ]|T[AẢ]N|B[OỘ]|MAIN|CPU|RAM|SSD|M[AÀ]N)\b)/gi, '$1');
   }
 
   // Deterministic pseudo-random per F5 session (or per reroll click) so equivalent picks vary cleanly on F5
@@ -11757,10 +11768,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     // 5. Fan Case & Tản nhiệt CPU
     if ((p1 === 'F' && p2 === 'CA') || /^F\.CA(\.|$)/i.test(sUp) || /\bfan\s*case\b|\bquat\s*case\b/.test(text)) return 'Fan Case';
     if ((p1 === 'F' && p2 === 'CP') || /^F\.CP(\.|$)/i.test(sUp) || p1 === 'AIO'
-      || /\btan\s*nhiet|\baio\b|\bradiator\b|\bcooler\b|\bfan\s*cpu\b|\btan\s*cpu\b/.test(textNoFanCase)
+      || (/\btan\s*nhiet|\baio\b|\bradiator\b|\bcooler\b|\bfan\s*cpu\b|\btan\s*cpu\b/.test(textNoFanCase) && !/^(?:ram|ddr[345]|ssd|nvme)\b/.test(nameClean) && !/\b(?:ddr[345]|bus\s*\d{4}|\d+x\d+gb)\b/.test(text))
     ) return 'Tản nhiệt CPU';
 
     // 6. Case & Hub
+    if (/\b(?:vo\s*case|vo\s*may(?:\s*tinh)?|thung\s*may)\b/.test(text) && !/\b(?:fan\s*case|quat\s*case)\b/.test(text)) return 'Case';
     if ((p1 === 'CA' || p1 === 'CASE' || p1 === 'VO' || /^CA(\.|$)/i.test(sUp)) && isRealPcCase(sku, name)) return 'Case';
     if (p1 === 'CA' || /^CA(\.|$)/i.test(sUp)) return 'Linh kiện khác';
     if (p1 === 'HUB' || /^HUB(\.|$)/i.test(sUp) || /\bhub\b.*\bargb\b|\bdieu khien led\b/.test(text)) return 'Hub ARGB';
@@ -11775,7 +11787,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     if (p1 === 'MB' && /^MB\./i.test(sUp) && !/\bmainboard\b|\bbo\s*mach\s*chu\b|\b(?:h61|b75|h81|b85|h110|b250|h310|b360|b365|z370|z390|h410|b460|z490|h510|b560|z590|h610|b660|z690|b760|z790|b860|h810|z890|a320|b350|b450|a520|b550|x570|a620|b650|x670|b840|b850|x870)\b/i.test(text)) {
       return 'Máy bộ';
     }
-    if (p1 === 'M' || p1 === 'MB' || /^M(\.|$)/i.test(sUp) || /\bmainboard\b|\bbo\s*mach\s*chu\b/.test(text)) return 'Mainboard';
+    if (p1 === 'M' || p1 === 'MB' || /^M(\.|$)/i.test(sUp) || /^main\b/.test(nameClean) || /\b(?:mainboard|bo\s*mach\s*chu)\b/.test(text) || (/\b(?:h610|b760|z790|b860|z890|a520|b550|a620|b650|x670|b850|x870)[a-z0-9\-]*\b/.test(text) && !/\b(?:cpu|ram|ssd|vga|tan\s*nhiet)\b/.test(nameClean))) return 'Mainboard';
 
     // 9. VGA (nhận cả V., VGA., và tên có VGA/RTX/GTX/Radeon/RX — loại trừ giá đỡ/thanh đỡ VGA)
     if (!/\b(?:gia\s*do|thanh\s*do|do\s*vga|dung\s*vga|holder|bracket|riser)\b/.test(text)) {
@@ -13337,15 +13349,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       if (!ssdLabelCl && /\bhdd\b|o\s*cung\s*co/i.test(foldVi(cl))) {
         requests['HDD'] = { key: stripClauseLabel(cl) || ssdMatch[0].trim(), qty: 1, brand: brands[0] || '', brands, want2nd: has2ndMarker(cl) };
       } else {
-        requests['SSD'] = { key: ssdLabelCl ? stripClauseLabel(ssdLabelCl) : ssdMatch[0].trim(), qty: 1, brand: brands[0] || '', brands, want2nd: has2ndMarker(cl) || (global2nd && !hasNewMarker(cl)) };
+        const ssdClFold = foldVi(cl);
+        const keepFullSsd = /\b(?:ssd|nvme|m\.2|sata)\b/i.test(ssdClFold) && !/\b(?:cpu|main|ram|vga)\b/i.test(ssdClFold);
+        requests['SSD'] = { key: ssdLabelCl ? stripClauseLabel(ssdLabelCl) : (keepFullSsd ? stripClauseLabel(cl) : ssdMatch[0].trim()), qty: 1, brand: brands[0] || '', brands, want2nd: has2ndMarker(cl) || (global2nd && !hasNewMarker(cl)) };
       }
     }
 
     // 6. Tản nhiệt CPU — giữ trọn tên model (hỗ trợ cả "Quạt giải nhiệt", "MasterLiquid 360"...)
     const coolerLabelCl = findLabeledClause(pcClauses, /^(?:tan(?:\s*nhiet)?(?:\s*cpu)?|quat\s*(?:giai|tan)\s*nhiet|aio|cooler)\s*:/i);
     const coolerRe = /(?:^|[\s,;:+(\-])((?:(?:tan|quat\s*(?:giai|tan))\s*(?:nhiet\s*)?(?:nuoc|khi|aio)?(?:\s*(?:120|240|280|360))?(?:\s*argb)?|aio\s*(?:120|240|280|360)(?:\s*argb)?|fan\s*cpu|tan\s*cpu|f\.cp|masterliquid[^,;]*|peerless\s*assassin[^,;]*|phantom\s*spirit[^,;]*|cr-?1000[^,;]*|ak620[^,;]*|ag620[^,;]*))(?=$|[\s,;:+)\-/])/i;
-    const coolerMatch = (coolerLabelCl || pcFold).match(coolerRe);
-    const coolerCl = coolerLabelCl || (coolerMatch ? findClauseForMatch(pcClauses, coolerMatch[1]) : '') || '';
+    const coolerSafeClauses = pcClauses.filter(c => !/^(?:ram|ddr[345]|ssd|nvme|main(?:board)?|vga|card)\b/i.test(foldVi(stripClauseLabel(c))));
+    const coolerClauseMatched = coolerLabelCl || coolerSafeClauses.find(c => coolerRe.test(foldVi(c))) || '';
+    const coolerMatch = (coolerClauseMatched ? foldVi(coolerClauseMatched) : pcFold).match(coolerRe);
+    const coolerCl = coolerClauseMatched || (coolerMatch ? findClauseForMatch(pcClauses, coolerMatch[1]) : '') || '';
     const coolerTextCheck = foldVi(coolerCl || (coolerMatch ? coolerMatch[1] : '') || pcFold);
     const userAskedAirCooler = /tan\s*(?:nhiet\s*)?khi|peerless\s*assassin|phantom\s*spirit|frost\s*spirit|ak\d{3}|ag\d{3}|cr-?1000|se-?2\d{2}|hyper\s*212|nh-?d15|\bpa120\b|\bps120\b/i.test(coolerTextCheck);
     const userAskedAioCooler = /tan\s*(?:nhiet\s*)?nuoc|\baio\b|masterliquid|liquid\s*(?:120|240|280|360)|frozen\s*warframe|aqua\s*elite|omni\s*\d{3}/i.test(coolerTextCheck);
@@ -15599,13 +15615,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     const vCandidates = [];
     for (let x = 0; x < W0; x++) {
-      let dark = 0;
+      let dark = 0, run = 0, maxRun = 0;
       for (let y = 0; y < H0; y++) {
-        if (gray[y * W0 + x] < 178) dark++;
+        if (gray[y * W0 + x] < 185) {
+          dark++;
+          run++;
+          if (run > maxRun) maxRun = run;
+        } else {
+          run = 0;
+        }
       }
-      if (dark >= H0 * 0.36) vCandidates.push(x);
+      if (dark >= H0 * 0.58 && maxRun >= H0 * 0.30) vCandidates.push(x);
     }
-    const vLines = clusterGridPeaks(vCandidates, 4).filter((v, idx, arr) => idx === 0 || v - arr[idx - 1] >= 12);
+    const vLines = clusterGridPeaks(vCandidates, 4).filter((v, idx, arr) => idx === 0 || v - arr[idx - 1] >= 18);
     if (vLines.length < 5) return null;
 
     const cols = [];
@@ -15685,8 +15707,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     const minRowH = Math.min(...rowHeights);
     const scale = (img.width < 700 || minRowH < 20) ? 4.4 : 3.4;
     const padX = 28, padY = 24, gapY = 40;
-    const sx = Math.min(img.width - 1, Math.max(0, x0 + 3));
-    const sw = Math.max(4, Math.min(img.width - sx, (x1 - 3) - sx));
+    const sx = Math.min(img.width - 1, Math.max(0, x0 + 4));
+    const sw = Math.max(4, Math.min(img.width - sx, (x1 - 4) - sx));
     const cellW = Math.round(sw * scale);
     const bands = [];
     let totalH = padY;
@@ -15764,7 +15786,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const firstHalf = cols.slice(0, Math.min(5, cols.length));
       nameCol = firstHalf.sort((a, b) => (b.x1 - b.x0) - (a.x1 - a.x0))[0]?.c ?? 2;
     }
-    if (codeCol < 0 && cols.length >= 4 && nameCol >= 1) codeCol = nameCol - 1;
+    if (codeCol < 0 && cols.length >= 6 && nameCol >= 1) codeCol = nameCol - 1;
     if (qtyCol < 0) {
       if (cols.length >= 9) qtyCol = 5;
       else if (cols.length >= 4 && nameCol + 1 < cols.length) qtyCol = nameCol + 1;
@@ -15774,47 +15796,45 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     for (let r = 1; r < hLines.length - 1; r++) dataRowIndices.push(r);
     if (!dataRowIndices.length) return null;
 
-    let codeRes = null, nameRes = null, qtyRes = null;
-    let codeStrip = null, nameStrip = null, qtyStrip = null;
-
-    if (codeCol >= 0) {
-      const col = cols.find(x => x.c === codeCol);
-      codeStrip = buildColumnStripForOcr(img, col.x0, col.x1, hLines, dataRowIndices);
-      setOcrStatus(`OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Mã hàng...`);
-      codeRes = await Tesseract.recognize(codeStrip.dataUrl, 'eng');
-    }
-    if (nameCol >= 0) {
-      const col = cols.find(x => x.c === nameCol);
-      nameStrip = buildColumnStripForOcr(img, col.x0, col.x1, hLines, dataRowIndices);
-      setOcrStatus(`OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Tên linh kiện...`);
-      nameRes = await Tesseract.recognize(nameStrip.dataUrl, 'vie+eng');
-    }
-    if (qtyCol >= 0) {
-      const col = cols.find(x => x.c === qtyCol);
-      qtyStrip = buildColumnStripForOcr(img, col.x0, col.x1, hLines, dataRowIndices);
-      setOcrStatus(`OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Số lượng...`);
-      qtyRes = await Tesseract.recognize(qtyStrip.dataUrl, 'eng');
-    }
-
-    const wordsInRow = (res, strip, r) => {
-      if (!res || !strip) return [];
-      const band = strip.bands.find(b => b.r === r);
-      if (!band) return [];
-      return (res.data?.words || []).filter(w => {
-        const cy = (w.bbox.y0 + w.bbox.y1) / 2;
-        return cy >= band.sy0 - 10 && cy <= band.sy1 + 10;
-      });
+    const runChunkedColumnOcr = async (colObj, lang, statusLabel) => {
+      if (!colObj) return [];
+      const allWords = [];
+      for (let start = 0; start < dataRowIndices.length; start += 5) {
+        const chunk = dataRowIndices.slice(start, start + 5);
+        const strip = buildColumnStripForOcr(img, colObj.x0, colObj.x1, hLines, chunk);
+        setOcrStatus(statusLabel + (dataRowIndices.length > 5 ? ` (${start + 1}-${start + chunk.length}/${dataRowIndices.length})` : '...'));
+        const res = await Tesseract.recognize(strip.dataUrl, lang);
+        const words = res?.data?.words || [];
+        for (const r of chunk) {
+          const band = strip.bands.find(b => b.r === r);
+          if (!band) continue;
+          const rw = words.filter(w => {
+            const cy = (w.bbox.y0 + w.bbox.y1) / 2;
+            return cy >= band.sy0 - 10 && cy <= band.sy1 + 10;
+          });
+          allWords[r] = rw;
+        }
+      }
+      return allWords;
     };
+
+    const codeColObj = codeCol >= 0 ? cols.find(x => x.c === codeCol) : null;
+    const nameColObj = nameCol >= 0 ? cols.find(x => x.c === nameCol) : null;
+    const qtyColObj = qtyCol >= 0 ? cols.find(x => x.c === qtyCol) : null;
+
+    const codeByRow = await runChunkedColumnOcr(codeColObj, 'eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Mã hàng`);
+    const nameByRow = await runChunkedColumnOcr(nameColObj, 'vie+eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Tên linh kiện`);
+    const qtyByRow = await runChunkedColumnOcr(qtyColObj, 'eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Số lượng`);
 
     const outLines = [];
     for (const r of dataRowIndices) {
-      const rawCodeJoin = groupWordsToText(wordsInRow(codeRes, codeStrip, r), '', 0)
+      const rawCodeJoin = groupWordsToText(codeByRow[r] || [], '', 0)
         .replace(/§/g, 'S')
         .replace(/\$/g, 'S')
         .replace(/\s+/g, '')
         .replace(/[|[\]{}]/g, '')
         .trim();
-      const rawName = fixOcrHwTypos(groupWordsToText(wordsInRow(nameRes, nameStrip, r), ' ', 15)
+      const rawName = fixOcrHwTypos(groupWordsToText(nameByRow[r] || [], ' ', 15)
         .replace(/[|[\]{}]/g, ' ')
         .replace(/^(?:[0-9A-Za-z><)\](\s.]{1,22}?(?:Mới|Moi|2nd)\s*[.:]*\s*|[A-Za-z0-9>)\]]{1,2}(?:\.\d{2}){1,6}\.\s*)/i, '')
         .replace(/^[\d><)\]\s.]{1,6}(?=[A-ZĐÂÊÔƯĂ])/, '')
@@ -15822,7 +15842,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         .replace(/\bBh\s*\d{1,2}T\b/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim());
-      const rawQtyStr = groupWordsToText(wordsInRow(qtyRes, qtyStrip, r), ' ', 0)
+      const rawQtyStr = groupWordsToText(qtyByRow[r] || [], ' ', 0)
         .replace(/[Oo]/g, '0')
         .replace(/[Il|]/g, '1')
         .trim();
