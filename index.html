@@ -1925,13 +1925,13 @@ function parseCompanyText(raw){
     res.rep=repBeforeRoleM[2].trim();
     res.title=repBeforeRoleM[3].trim();
   }
-  const repLineM=full.match(/(?:đại\s*diện(?:\s*bởi|\s*pháp\s*luật|\s*ký)?|người\s*đại\s*diện|người\s*ký(?:\s*tên)?|chủ\s*tài\s*khoản)\s*[:\-]?\s*(?:(ông|bà)\s+)?([A-ZÀ-Ỹa-zà-ỹ][A-ZÀ-Ỹa-zà-ỹ\s.]{2,45}?)(?=\s*(?:[\-–—|,;/()]|\bchức\s*vụ\b|\bcv\b|\bchuc\s*vu\b|\bmã\s*số\s*thuế\b|\bmst\b|\bđịa\s*chỉ\b|\bđiện\s*thoại\b|\bsđt\b|\bemail\b|\n|$))/i);
+  const repLineM=full.match(/(?:đại\s*diện(?:\s*bởi|\s*pháp\s*luật|\s*ký)?|người\s*đại\s*diện|người\s*ký(?:\s*tên)?|chủ\s*tài\s*khoản)\s*[:\-]?\s*(?:(ông|bà)\s+)?([A-ZÀ-Ỹa-zà-ỹ][A-ZÀ-Ỹa-zà-ỹ\s.]{2,45}?)(?=\s*(?:[\-–—|,;/()]|chức\s*vụ(?:\s*[:\-]|\s|$)|\bcv\b|chuc\s*vu\b|mã\s*số\s*thuế|\bmst\b|địa\s*chỉ|điện\s*thoại|\bsđt\b|\bemail\b|\n|$))/i);
   if(repLineM){
     if(repLineM[1]) res.hon=/^bà$/i.test(repLineM[1])?'Bà':'Ông';
     res.rep=repLineM[2].trim();
   } else if(!res.rep) {
-    const hbM=full.match(/\b(Ông|Bà)\s+([A-ZÀ-Ỹ][A-ZÀ-Ỹa-zà-ỹ]+(?:\s+[A-ZÀ-Ỹ][A-ZÀ-Ỹa-zà-ỹ]+){1,4})/);
-    if(hbM){ res.hon=hbM[1]; res.rep=hbM[2].trim(); }
+    const hbM=full.match(/(?:^|\s|:)(Ông|Bà)\s+([A-ZÀ-Ỹ][A-ZÀ-Ỹa-zà-ỹ]+(?:\s+[A-ZÀ-Ỹ][A-ZÀ-Ỹa-zà-ỹ]+){1,4})(?=\s*(?:[\-–—|,;/()]|chức\s*vụ|\bcv\b|\n|$))/i);
+    if(hbM){ res.hon=/^bà$/i.test(hbM[1])?'Bà':'Ông'; res.rep=hbM[2].trim(); }
   }
   const titleM=full.match(/(?:chức\s*vụ|chuc\s*vu|cv)\s*[:\-]?\s*([A-ZÀ-Ỹa-zà-ỹ\s/-]{2,40}?)(?=\s*(?:[,;|]|\bmã\s*số\s*thuế\b|\bmst\b|\bđịa\s*chỉ\b|\bđiện\s*thoại\b|\bsđt\b|\bemail\b|\n|$))/i);
   if(titleM){
