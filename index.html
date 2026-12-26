@@ -1391,6 +1391,8 @@ body.rename-mode [data-rename-key]{
     <legend>1. Chọn loại văn bản</legend>
     <div class="docs" id="docs">
       <label><input type="radio" name="doc" value="hdmb"> Hợp đồng mua bán</label>
+      <label><input type="radio" name="doc" value="hdpm"> Hợp đồng phần mềm</label>
+      <label><input type="radio" name="doc" value="bbnt_pm"> BBNT Phần mềm</label>
       <label><input type="radio" name="doc" value="hdnt"> Hợp đồng nguyên tắc</label>
       <label><input type="radio" name="doc" value="dntt_coc"> Đề nghị tạm ứng (cọc)</label>
       <label><input type="radio" name="doc" value="dntt_conlai"> Đề nghị TT phần còn lại</label>
@@ -1429,7 +1431,7 @@ body.rename-mode [data-rename-key]{
     </details>
   </fieldset>
 
-  <fieldset data-docs="hdmb dntt_coc dntt_conlai dntt_full" style="border-color:rgba(153,126,103,0.45);background:rgba(153,126,103,0.04)">
+  <fieldset data-docs="hdmb hdpm bbnt_pm dntt_coc dntt_conlai dntt_full" style="border-color:rgba(153,126,103,0.45);background:rgba(153,126,103,0.04)">
     <legend>3. Báo giá / chi tiết sản phẩm</legend>
 
     <label>Dán bảng báo giá (copy từ Excel / PDF / Word)</label>
@@ -2249,8 +2251,108 @@ ${bank}${closing}`;
 ${bank}${closing}`;
 }
 
-const BUILD={hdmb:docHDMB,hdnt:docHDNT,dntt_coc:()=>docDNTT('dntt_coc'),dntt_conlai:()=>docDNTT('dntt_conlai'),dntt_full:()=>docDNTT('dntt_full')};
-const PREFIX={hdmb:'Hop dong mua ban',hdnt:'Hop dong nguyen tac',dntt_coc:'DNTT coc',dntt_conlai:'DNTT phan con lai',dntt_full:'DNTT thanh toan du'};
+function docBBNTPM(){
+  const B=S.buyer, L=S.seller;
+  const totalLicQty=S.items.reduce((a,i)=>a+(+i.qty||0),0)||'.....';
+  const swName=S.items.map(i=>(i.name||'').trim()).filter(Boolean).join(', ')||'Microsoft Windows 11 Pro';
+  const datePart=dlong(S.date).replace(/^Hôm nay,\s*/i,'');
+  return `
+${motto()}
+<p class="c b" style="margin-top:8pt;margin-bottom:8pt;font-size:13pt">BIÊN BẢN NGHIỆM THU PHẦN MỀM</p>
+<p style="margin:2pt 0">Căn cứ Hợp đồng mua bán số: ${blank(S.no,'.........................')} ký ${esc(datePart)}</p>
+<p style="margin:2pt 0">Căn cứ Biên bản giao nhận Key ký ngày ........................................</p>
+<p style="margin:2pt 0 6pt">Hôm nay, ${dlong(S.date)}, chúng tôi gồm có:</p>
+<p class="b" style="margin:2pt 0">BÊN BÁN: ${esc(L.name)}</p>
+<p style="margin:0 0 4pt">Đại diện: ${esc(L.rep)} – Chức vụ: ${esc(L.title)}</p>
+<p class="b" style="margin:2pt 0">BÊN MUA: ${blank(B.name,'.............................')}</p>
+<p style="margin:0 0 6pt">Đại diện: ${esc(B.hon)} ${blank(B.rep,'.....................')} – Chức vụ: ${blank(B.title,'...............')}</p>
+<p class="b" style="margin:4pt 0">NỘI DUNG NGHIỆM THU:</p>
+<p class="sub">1. Bên Mua đã tiến hành nhập mã khóa (Key) và kích hoạt thành công bản quyền cho <b>${esc(String(totalLicQty))}</b> máy tính cài đặt hệ điều hành <b>${esc(swName)}</b>.</p>
+<p class="sub">2. Hệ thống ghi nhận trạng thái bản quyền hoạt động ổn định, chính hãng (Activated) trên máy chủ kiểm tra của Microsoft.</p>
+<p class="sub">3. Bên Mua đồng ý nghiệm thu toàn bộ <b>${esc(String(totalLicQty))}</b> License bản quyền phần mềm <b>${esc(swName)}</b> theo đúng chất lượng và số lượng quy định tại Hợp đồng số ${blank(S.no,'.........................')}.</p>
+<p class="sub">4. Hai bên xác nhận hoàn thành nghĩa vụ bàn giao và nghiệm thu sản phẩm. Biên bản lập thành 02 bản, mỗi bên giữ 01 bản có giá trị pháp lý như nhau.</p>
+<table class="sig" style="margin-top:16pt">
+  <tr>
+    <td><p class="b" style="margin:0">ĐẠI DIỆN BÊN BÁN</p><p class="i" style="margin:0">(Ký, đóng dấu)</p><p style="margin:0;line-height:1.4">&nbsp;</p><p style="margin:0;line-height:1.4">&nbsp;</p><p style="margin:0;line-height:1.4">&nbsp;</p><p style="margin:0;line-height:1.4">&nbsp;</p><p class="b" style="margin:0">${esc(L.rep)}</p><p style="margin:0">${esc(L.title)}</p></td>
+    <td><p class="b" style="margin:0">ĐẠI DIỆN BÊN MUA</p><p class="i" style="margin:0">(Ký, ghi rõ họ tên)</p><p style="margin:0;line-height:1.4">&nbsp;</p><p style="margin:0;line-height:1.4">&nbsp;</p><p style="margin:0;line-height:1.4">&nbsp;</p><p style="margin:0;line-height:1.4">&nbsp;</p><p class="b" style="margin:0">${blank(B.rep,'.....................')}</p><p style="margin:0">${blank(B.title,'Chủ hộ kinh doanh')}</p></td>
+  </tr>
+</table>`;
+}
+
+function docHDPM(){
+  const B=S.buyer, L=S.seller, T=totalAmt();
+  const totalLicQty=S.items.reduce((a,i)=>a+(+i.qty||0),0)||'.....';
+  const swName=S.items.map(i=>(i.name||'').trim()).filter(Boolean).join(', ')||'Microsoft Windows';
+  return `
+${motto()}
+<p class="c b" style="margin-top:8pt;margin-bottom:0;font-size:13pt">HỢP ĐỒNG MUA BÁN</p>
+<p class="c b">Số ${blank(S.no,'..../HĐMB/NSL...')}</p>
+<p class="i">- Căn cứ Bộ luật Dân sự số 91/2015/QH13 ngày 24 tháng 11 năm 2015 của Quốc hội nước Cộng Hoà Xã Hội Chủ Nghĩa Việt Nam;</p>
+<p class="i">- Căn cứ Luật Thương mại số 36/2005/QH11 ngày 14 tháng 6 năm 2005 của Quốc hội nước Cộng Hoà Xã Hội Chủ Nghĩa Việt Nam;</p>
+<p class="i">- Căn cứ vào chức năng và nhu cầu của hai bên.</p>
+<p>Hôm nay, ${dlong(S.date)}, chúng tôi gồm:</p>
+
+<p class="b" style="margin-top:6pt"><u>Bên A : ${esc(B.name||'............................................................')}</u></p>
+<p class="rowp"><span class="k">Được gọi là</span>: Bên Mua</p>
+<p class="rowp"><span class="k">Địa chỉ trụ sở</span>: ${blank(B.addr)}</p>
+<p class="rowp"><span class="k">Đại diện bởi</span>: ${esc(B.hon)} <b>${blank(B.rep,'...................')}</b> &nbsp;&nbsp;&nbsp; Chức vụ: ${blank(B.title,'..........')}</p>
+<p class="rowp"><span class="k">Mã số thuế</span>: ${blank(B.mst,'..............')}</p>
+
+<p class="b" style="margin-top:6pt">Bên B: ${esc(L.name)}</p>
+<p class="rowp"><span class="k">Được gọi là</span>: Bên Bán</p>
+<p class="rowp"><span class="k">Địa chỉ trụ sở</span>: ${esc(L.addr)}</p>
+<p class="rowp"><span class="k">Đại diện bởi</span>: ${esc(L.hon)} <b>${esc(L.rep)}</b> &nbsp;&nbsp;&nbsp; Chức vụ: ${esc(L.title)}</p>
+${L.auth?`<p class="i">${esc(L.auth)}</p>`:''}
+<p class="rowp"><span class="k">Mã số thuế</span>: ${esc(L.mst)}</p>
+<p class="rowp"><span class="k">Tài khoản số</span>: <b>${esc(L.acc)}</b> Ngân hàng ${esc(L.bank)}</p>
+${L.sales?`<p class="rowp"><span class="k">Nhân viên bán hàng</span>: ${esc(L.sales)}</p>`:''}
+<p class="i" style="margin-top:4pt">Hai bên cùng nhau thống nhất ký kết hợp đồng mua bán thiết bị tin học với các nội dung cụ thể như sau:</p>
+
+<p class="b" style="margin-top:6pt"><u>ĐIỀU 1: NỘI DUNG HỢP ĐỒNG</u></p>
+<p>Bên A đồng ý mua và Bên B đồng ý bán linh kiện máy tính theo danh mục và mô tả thiết bị dưới đây</p>
+<p class="c b" style="margin-top:4pt;margin-bottom:4pt">DANH MỤC VÀ MÔ TẢ THIẾT BỊ</p>
+${itemsTable()}
+<p class="b i" style="margin-top:4pt">Tổng giá trị hợp đồng: ${esc(fmt(T)+'đ')} (${esc(words(T))}.)</p>
+
+<p class="b" style="margin-top:6pt"><u>ĐIỀU 2: PHƯƠNG THỨC THANH TOÁN</u></p>
+<p class="sub">- Chuyển khoản vào tài khoản Bên bán.</p>
+<p class="sub">- Tài khoản số: <b>${esc(L.acc)}</b> Ngân hàng ${esc(L.bank)}</p>
+<p class="sub">- Chủ tài khoản: ${esc(L.holder)}</p>
+
+<p class="b" style="margin-top:6pt"><u>ĐIỀU 3: THỜI GIAN GIAO HÀNG VÀ ĐIỀU KIỆN THANH TOÁN</u></p>
+<p class="sub">- Thời hạn giao hàng: Trong vòng 03 ngày làm việc kể từ khi bên A hoàn tất thanh toán 100% giá trị hợp đồng cho bên B.</p>
+<p class="sub">- Điều khoản thanh toán: Bên A thanh toán toàn bộ giá trị hợp đồng trước khi bên B thực hiện bàn giao Key/License.</p>
+
+<p class="b" style="margin-top:6pt"><u>ĐIỀU 4: QUYỀN VÀ NGHĨA VỤ CÁC BÊN</u></p>
+<p class="b" style="margin:2pt 0">BÊN B (Bên Bán):</p>
+<p class="sub">- Bên B phải đảm bảo giao Key/License cho Bên A đúng quy cách, chủng loại, số lượng theo hợp đồng qua Email: ${blank(B.email,'.................')}</p>
+<p class="sub">- Nếu Bên B giao không đúng theo thời gian đã thỏa thuận thì phải chịu phạt như quy định tại Điều 6.</p>
+<p class="sub">- Bên B có trách nhiệm cung cấp cho bên A hóa đơn tài chính theo qui định của Nhà nước ngay khi bàn giao thiết bị cho bên A.</p>
+<p class="b" style="margin:2pt 0">BÊN A (Bên Mua):</p>
+<p class="sub">- Bên A có trách nhiệm thanh toán cho Bên B theo đúng giá trị và thời hạn như quy định tại Điều 2. Khi nhận Key/License qua mail, Bên A có trách nhiệm kiểm nhận quy cách, mã số, và hoàn tất biên bản nghiệm thu cho bên B trong vòng 07 ngày.</p>
+
+<p class="b" style="margin-top:6pt"><u>ĐIỀU 5: BẢO HÀNH</u></p>
+<p class="sub">- Bên B cam kết toàn bộ <b>${esc(String(totalLicQty))}</b> License <b>${esc(swName)}</b> cung cấp cho bên A là bản quyền chính hãng, hợp pháp và kích hoạt thành công trên hệ thống máy chủ Microsoft.</p>
+<p class="sub">- Bên A có trách nhiệm bảo mật danh sách Key sau khi nhận bàn giao từ bên B.</p>
+<p class="sub">- Bên B chịu trách nhiệm xử lý các phát sinh lỗi (nếu có) trong quá trình kích hoạt Key cho bên A.</p>
+<p class="sub">- Sau 07 ngày hoàn tất nghiệm thu Bên B sẽ không chịu trách nhiệm với những thiệt hại gây ra do lỗi bên A tự ý gây ra do sử dụng không đúng kỹ thuật theo hướng dẫn của nhà sản xuất.</p>
+
+<p class="b" style="margin-top:6pt"><u>ĐIỀU 6: VI PHẠM HỢP ĐỒNG</u></p>
+<p class="sub">- Nếu việc giao hàng, cài đặt thiết bị bị chậm trễ do Bên B, Bên B sẽ phải chịu một khoản tiền phạt tương ứng với giá trị 0,5% (không phẩy năm phần trăm) tổng giá trị hợp đồng cho mỗi ngày chậm trễ, thời gian chậm trễ không quá 05 ngày. Tuy nhiên tổng số tiền phạt không quá 8% (tám phần trăm) tổng giá trị hợp đồng.</p>
+<p class="sub">- Bên A có quyền đơn phương chấm dứt hợp đồng nếu Bên B chậm giao hàng, cài đặt thiết bị quá 05 (năm) ngày và Bên B phải hoàn trả toàn bộ số tiền mà Bên A đã tạm ứng cho Bên B trong vòng 01 (một) ngày kể từ ngày nhận được thông báo bằng văn bản của Bên A.</p>
+<p class="sub">- Nếu một trong hai bên đơn phương chấm dứt hợp đồng ngoài những lí do bất khả kháng như thiên tai, lũ lụt, hạn hán,... thì phải bồi thường 100% giá trị hợp đồng.</p>
+
+<p class="b" style="margin-top:6pt"><u>ĐIỀU 7: NHỮNG ĐIỀU KHOẢN CHUNG</u></p>
+<p class="sub">- Hợp đồng có hiệu lực kể từ ngày ký Hợp đồng. Tất cả những sửa đổi trong nội dung hợp đồng chỉ có giá trị khi có sự đồng ý của cả hai bên và phải được viết bằng văn bản.</p>
+<p class="sub">- Trong quá trình thực hiện hợp đồng nếu có khó khăn vướng mắc hai bên phải kịp thời gặp nhau bàn biện pháp thực hiện hợp đồng. Bên nào vi phạm gây thiệt hại phải bồi thường theo luật định. Nếu hai bên không giải quyết được thì khiếu nại lên toà án kinh tế TP.HCM để giải quyết trên cơ sở pháp luật của nước Cộng hoà XHCN Việt Nam.</p>
+<p class="sub">- Hợp đồng này lập thành 02 bản bằng tiếng Việt. Mỗi bên giữ 01 bản. Hợp đồng tự động được thanh lý khi hai bên hoàn thành xong nghĩa vụ trong hợp đồng.</p>
+${sigBlock(['ĐẠI DIỆN BÊN BÁN', L.rep.toUpperCase()], ['ĐẠI DIỆN BÊN MUA', B.rep?B.rep.toUpperCase():''])}
+<div style="page-break-before:always;break-before:page;border-top:2px dashed #cbd5e1;margin:18pt 0;padding-top:10pt"></div>
+${docBBNTPM()}`;
+}
+
+const BUILD={hdmb:docHDMB,hdpm:docHDPM,bbnt_pm:docBBNTPM,hdnt:docHDNT,dntt_coc:()=>docDNTT('dntt_coc'),dntt_conlai:()=>docDNTT('dntt_conlai'),dntt_full:()=>docDNTT('dntt_full')};
+const PREFIX={hdmb:'Hop dong mua ban',hdpm:'Hop dong phan mem',bbnt_pm:'Bien ban nghiem thu phan mem',hdnt:'Hop dong nguyen tac',dntt_coc:'DNTT coc',dntt_conlai:'DNTT phan con lai',dntt_full:'DNTT thanh toan du'};
 
 const hdRoot=document.getElementById('tab-hopdong'); const $=s=>hdRoot.querySelector(s), $$=s=>[...hdRoot.querySelectorAll(s)];
 const paper=$('#paper'); let dirty=false;
@@ -11340,7 +11442,36 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       .replace(/(?:^|\s)[ỎO]\s+(?=CASE\b)/gi, ' VỎ ')
       .replace(/\bAN\s+NHI[EỆ]T\b/gi, 'TẢN NHIỆT')
       .replace(/\bAN\s+H[IÌ]NH\b/gi, 'MÀN HÌNH')
-      .replace(/(^|\s)[I|](?=(?:NGU[OÔỒ]N|V[OỎ]|T[AẢ]N|B[OỘ]|MAIN|CPU|RAM|SSD|M[AÀ]N)\b)/gi, '$1');
+      .replace(/(^|\s)[I|](?=(?:NGU[OÔỒ]N|V[OỎ]|T[AẢ]N|B[OỘ]|MAIN|CPU|RAM|SSD|M[AÀ]N)\b)/gi, '$1')
+      .replace(/\b[1I]\$\s*(?=\d{4,5})/gi, 'I5 ')
+      .replace(/\bH[oô6][I1l]0\b/gi, 'H610')
+      .replace(/\bMP27\$/gi, 'MP275')
+      .replace(/\bH[oô6][I1l][0O](?=\s*(?:MSI|ASUS|GIGABYTE|ASROCK|PRO|PRIME))/gi, 'H610 ')
+      .replace(/\b(?:GH|I6G|16G)\s*DR([345])\b/gi, '16GB DDR$1')
+      .replace(/\bDR([345])\b/gi, 'DDR$1')
+      .replace(/\bWINDOWS\s+L[ÍI]\s+PRO\b/gi, 'WINDOWS 11 PRO')
+      .replace(/\bCR[I1]O{2}D\b/gi, 'CR1000')
+      .replace(/\bVG[S5]{2}0W\b/gi, 'VG550W')
+      .replace(/\bSOPLUS\b/gi, '80PLUS')
+      .replace(/\b[58]\(\s*Plus\b|\b50\s+Plus\b/gi, '80 Plus')
+      .replace(/\bFULHEN\b/gi, 'FUHLEN')
+      .replace(/\bSWICH\b/gi, 'SWITCH')
+      .replace(/\bBSS[O0]M\b/gi, 'B550M')
+      .replace(/\b87[68][O0]M\b/gi, 'B760M')
+      .replace(/\b[l1]([3579])(?=[-\s]?\d{4,5})/gi, 'I$1')
+      .replace(/\b[38]aming\b/gi, 'Gaming')
+      .replace(/\b[38]ahamut\b/gi, 'Bahamut')
+      .replace(/\bLinktec[†t]?\b/gi, 'Linktech')
+      .replace(/\bSskil+\b/gi, 'Gskill')
+      .replace(/\bTridertz\b/gi, 'Tridentz')
+      .replace(/\b[NM]ifi\b/gi, 'Wifi')
+      .replace(/\bR[bt][cx](?=\s*\d{4})/gi, 'Rtx')
+      .replace(/\bMsSi\b/gi, 'MSI')
+      .replace(/\bSpint(?=\s*\d{3})/gi, 'Spirit')
+      .replace(/\b16Gbe@\b/gi, '16Gbx2')
+      .replace(/\bFixed\s*Rg[bhH]\b|\bFixed\s*Rab\b/gi, 'Fixed Rgb')
+      .replace(/\bM\s*4F\s*MAD\b/gi, 'M4F M-Atx')
+      .replace(/^(?:[1I][3579])\.(?=[0-9]{4,5})/i, m => 'I' + m.slice(1));
   }
 
   // Deterministic pseudo-random per F5 session (or per reroll click) so equivalent picks vary cleanly on F5
@@ -11380,6 +11511,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     { brand: 'KINGSPEC', re: /\bkingspec\b/i, segs: ['KS', 'KINGSPEC'] },
     { brand: 'SAMSUNG', re: /\b(?:samsung|odyssey)\b/i, segs: ['SAM', 'SS', 'SAMSUNG'] },
     { brand: 'WD', re: /\b(?:western\s*digital|\bwd\b)\b/i, segs: ['WD'] },
+    { brand: 'COOLMOON', re: /\bcool\s*moon\b/i, segs: [] },
     { brand: 'COOLER MASTER', re: /\bcooler\s*master\b/i, segs: ['CM'] },
     { brand: 'SUPER FLOWER', re: /\bsuper\s*flower\b/i, segs: ['SF'] },
     { brand: 'SEASONIC', re: /\bseasonic\b/i, segs: ['SEA', 'SEASONIC'] },
@@ -11733,20 +11865,26 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     const nameClean = foldVi(String(name || '').replace(/^([A-Z0-9]+\.)*(Mới|2nd)\.(\(T\)\.)?/i, '').trim());
     const textNoFanCase = text.replace(/fan\s*case|quat\s*case|cooler\s*master/g, ' ');
 
+    if (/^(?:phu\s*kien(?:\s*(?:nut\s*nguon|de\s*main))?|day\s*mang|o\s*dien|hat\s*mang)\s*:/.test(nameClean)) return 'Linh kiện khác';
+    if (/^ban\s*:/.test(nameClean)) return 'Bàn';
+    if (/^ghe\s*:/.test(nameClean)) return 'Ghế';
+    if (/^lot\s*chuot\s*:/.test(nameClean)) return 'Lót chuột (Mouse Pad)';
+    if (/^(?:chuot|ban\s*phim)\s*:/.test(nameClean) || /\bfuhlen\b/.test(text)) return 'Phím & Chuột';
+
     // 1. Mô hình, Giá đỡ VGA, Lót chuột (MP.), Webcam (WC.), Router (RT.) & Cáp
     if (p1 === 'MOHINH' || /^mohinh/i.test(sUp) || /mo hinh trang tri/.test(text)) return 'Mô hình & Trang trí';
     if (/^(?:GIA\.DO|DO\.VGA|DUNG\.VGA)/i.test(sUp) || /\b(?:gia\s*do\s*vga|thanh\s*do\s*vga|do\s*vga|dung\s*vga|gpu\s*holder|gpu\s*bracket)\b|\brisers?\b/i.test(text)) return 'Mô hình & Trang trí';
-    if (p1 === 'MP' || /^MP\./i.test(sUp) || p1 === 'PAD' || /\b(?:lot\s*chuot|mieng\s*lot\s*chuot|mouse\s*pad|mousepad|ban\s*di\s*chuot)\b/.test(text)) return 'Lót chuột (Mouse Pad)';
+    if (p1 === 'MP' || p1 === 'LOT' || /^MP\./i.test(sUp) || p1 === 'PAD' || /\b(?:lot\s*chuot|mieng\s*lot\s*chuot|mouse\s*pad|mousepad|ban\s*di\s*chuot)\b/.test(text)) return 'Lót chuột (Mouse Pad)';
     if (p1 === 'GT' || /^GT\./i.test(sUp) || /\b(?:gia\s*treo\s*(?:lcd|man\s*hinh|tv|tai\s*nghe)|arm\s*man\s*hinh)\b/.test(text)) return 'Giá treo / Arm';
     if (p1 === 'HP' || /^HP\./i.test(sUp) || (/\b(?:tai\s*nghe|headphone|headset)\b/.test(text) && !/\b(?:gia\s*treo|op\s*tai\s*nghe)\b/.test(text))) return 'Tai nghe';
     if (p1 === 'LO' || /^LO\./i.test(sUp) || /\b(?:loa\s*(?:may\s*tinh|vi\s*tinh|bluetooth|gaming)|speaker)\b/.test(text)) return 'Loa';
-    if (p1 === 'GH' || /^GH\./i.test(sUp) || /\b(?:ghe\s*(?:gaming|cong\s*thai\s*hoc|van\s*phong))\b/.test(text)) return 'Ghế';
-    if (p1 === 'B' || /^B\.(?:GM|VP)/i.test(sUp) || /^(?:ban\s*(?:gaming|chu\s*[kz]|lam\s*viec))\b/.test(nameClean)) return 'Bàn';
+    if (p1 === 'GH' || p1 === 'GHE' || /^GH\./i.test(sUp) || /\b(?:ghe\s*(?:gaming|cong\s*thai\s*hoc|van\s*phong))\b/.test(text)) return 'Ghế';
+    if (p1 === 'B' || p1 === 'BAN' || /^B\.(?:GM|VP)/i.test(sUp) || /^(?:ban\s*(?:gaming|chu\s*[kz]|lam\s*viec))\b/.test(nameClean)) return 'Bàn';
     if (p1 === 'CMR' || /^CMR\./i.test(sUp) || /\bcamera\s*(?:ip|wifi|giam\s*sat|tapo|imou|ezviz)\b/.test(text)) return 'Camera';
     if (p1 === 'WC' || /^WC\./i.test(sUp) || p1 === 'WEBCAM' || /\b(?:webcam|web\s*cam|camera\s*pc)\b/.test(text)) return 'Webcam';
-    if (p1 === 'RT' || p1 === 'SW' || /^(?:RT|SW)\./i.test(sUp) || p1 === 'ROUTER' || /\b(?:router|switch\s*\d+p|bo\s*phat\s*wifi|cuc\s*phat\s*wifi|mesh\s*wifi|phat\s*wifi)\b/.test(text)) return 'Router / Mạng';
+    if (p1 === 'RT' || p1 === 'SW' || p1 === 'SWITCH' || p1 === 'SWICH' || /^(?:RT|SW)\./i.test(sUp) || p1 === 'ROUTER' || /\b(?:router|switch\s*\d+p|cong\s*lan|bo\s*phat\s*wifi|cuc\s*phat\s*wifi|mesh\s*wifi|phat\s*wifi)\b/.test(text)) return 'Router / Mạng';
     if (p1 === 'CAP' || /^cap[._-]/i.test(sUp) || /^qt\./i.test(nameClean) || /\bcap nguon\b|\bcap hdmi\b|\bcap display|\bbao\s*da\b/i.test(text)) return 'Cáp & Phụ kiện';
-    if (p1 === 'S' || (!/^(?:MB|LT|M|CPU|I[3579]|IU[3579]|A|R[3579])\./i.test(sUp) && /\b(?:win(?:dows)?\s*1[01]|office\s*(?:365|20\d\d|home|business)|bkav|kaspersky|diet\s*virus|antivirus)\b/i.test(text))) return 'Phần mềm';
+    if (p1 === 'S' || (!/^(?:MB|LT|M|CPU|I[3579]|IU[3579]|A|R[3579])\./i.test(sUp) && /\b(?:win(?:dows)?\s*(?:1[01]|server|sve|pro)|office\s*(?:365|20\d\d|home|business)|bkav|kaspersky|diet\s*virus|antivirus)\b/i.test(text))) return 'Phần mềm';
     if (p1 === 'KT' || p1 === 'DV') return 'Dịch vụ & Phụ kiện';
 
     // 1b. Thẻ nhớ (TN. = thẻ nhớ, KHÔNG phải tản nhiệt)
@@ -11781,7 +11919,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     if (/^R[345]$/.test(p1) && /^\d{1,3}G(B)?$/.test(p2)) return 'RAM';
     if (/^RAM/i.test(sUp) || /^\s*ram\b/i.test(nameClean)) return 'RAM';
     if ((p1 === 'R3' || p1 === 'R4' || p1 === 'R5') && !/7500F|7600|7700|9600|9700|3600|5600|5700|RYZEN/i.test(sUp) && /\bram\b|ddr3|ddr4|ddr5|\bbus\b|\d+g(b)?\b/i.test(text)) return 'RAM';
-    if (/\bram\s*(?:pc|desktop|ddr[345]|\d{1,2}\s*g[b]?)\b/i.test(text) && !/\bmainboard\b|\blaptop\b|\bsodimm\b|\bvga\b/i.test(text)) return 'RAM';
+    if (/\bram\s*(?:pc|desktop|ddr[345]|\d{1,2}\s*g[b]?)\b/i.test(text) && !/^MB\./i.test(sUp) && !/\b(?:mainboard|laptop|sodimm|vga|may\s*bo|starpc|workstation|aio|nuc)\b/i.test(text)) return 'RAM';
 
     // 8. Máy bộ (MB.) & Mainboard (M.)
     if (p1 === 'MB' && /^MB\./i.test(sUp) && !/\bmainboard\b|\bbo\s*mach\s*chu\b|\b(?:h61|b75|h81|b85|h110|b250|h310|b360|b365|z370|z390|h410|b460|z490|h510|b560|z590|h610|b660|z690|b760|z790|b860|h810|z890|a320|b350|b450|a520|b550|x570|a620|b650|x670|b840|b850|x870)\b/i.test(text)) {
@@ -11811,7 +11949,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       /^(CPU|I3|I5|I7|I9|IU3|IU5|IU7|IU9|R3|R5|R7|R9|ULTRA|U5|U7|U9)$/.test(p1)
       || /^(I[3579]|IU[3579]|R[3579]|U[579]|ULTRA)\./.test(sUp)
       || (p1 === 'A' && !/\b(?:adapter|pin|sac|cap|day)\b/.test(text))
-      || /\bcpu\b|core\s*i[3579]|core\s*ultra|\bultra\s*[579]\b|\bi?u[579][\s.\-]?\d{3}|ryzen\s*[3579]/.test(text)
+      || /\bcpu\b|core\s*(?:intel\s*)?i[3579]|\bi[3579][\s.\-]?\d{4,5}[a-z]*\b|core\s*ultra|\bultra\s*[579]\b|\bi?u[579][\s.\-]?\d{3}|ryzen\s*[3579]/.test(text)
     ) return 'CPU';
 
     // 14. HDD & SSD (tách H./HDD riêng để không lẫn SSD NVMe)
@@ -12052,9 +12190,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     if (cat === 'RAM' || cat === 'SSD' || cat === 'HDD') {
       const kitM = s.match(/\(?\s*(\d)\s*[X×]\s*(\d{1,3})\s*G?B?\s*\)?/);
+      const kitRevM = !kitM && s.match(/\b(\d{1,3})\s*GB?\s*[X×]\s*(\d)\b/);
       if (cat === 'RAM' && kitM && +kitM[1] >= 2) {
         specs.ramKitCount = +kitM[1];
         specs.ramStickGB = +kitM[2];
+        specs.capGB = specs.ramKitCount * specs.ramStickGB;
+        specs.tags.push(`Kit ${specs.ramKitCount}x${specs.ramStickGB}G`);
+      } else if (cat === 'RAM' && kitRevM && +kitRevM[2] >= 2) {
+        specs.ramKitCount = +kitRevM[2];
+        specs.ramStickGB = +kitRevM[1];
         specs.capGB = specs.ramKitCount * specs.ramStickGB;
         specs.tags.push(`Kit ${specs.ramKitCount}x${specs.ramStickGB}G`);
       } else {
@@ -13061,11 +13205,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     let t = String(s || '').replace(/¡/g, 'i');
     // Tách dấu "/" khi nối các linh kiện (nhưng giữ nguyên 1/2, 2/4...)
     t = t.replace(/(?<=[A-Za-z0-9])\s*\/\s*(?=[A-Za-z0-9])/g, ', ');
-    // Tách các từ khóa nhóm phần cứng viết dính liền nhau (vd: cpui514400fmainb760mram16gd5...)
+    // Chỉ tách từ khóa phần cứng trên từng token viết dính liền dài (>= 12 ký tự, không có dấu chấm SKU)
+    t = t.replace(/\b[a-z0-9\-]{12,}\b/gi, tok => {
+      if (tok.includes('.')) return tok;
+      return tok
+        .replace(/(mainboard|nguon|manhinh|cpu|main|ram|vga|ssd|hdd|psu|case|lcd)(?=[a-z0-9])/gi, ', $1 ')
+        .replace(/(?<=[a-z0-9])(mainboard|nguon|manhinh|cpu|main|ram|vga|ssd|hdd|psu|case|lcd)(?=[a-z0-9]|$)/gi, ', $1 ')
+        .replace(/^,\s*/, '');
+    });
     t = t
-      .replace(/(mainboard|nguon|manhinh|cpu|main|ram|vga|ssd|hdd|psu|case|lcd)(?=[a-z0-9])/gi, ', $1 ')
-      .replace(/(?<=[a-z0-9])(mainboard|nguon|manhinh|cpu|main|ram|vga|ssd|hdd|psu|case|lcd)(?=[a-z0-9]|$)/gi, ', $1 ')
-      .replace(/^,\s*/, '')
       .replace(/\bman(?=\d{2})/gi, 'man ')
       .replace(/(?<=\d{2})(?=(?:60|75|100|120|144|165|175|180|240|360)hz)/gi, ' ')
       .replace(/(?<=\b(?:3050|3060|3070|3080|4060|4070|4080|5060|5070|5080))(?=\d{1,2}g)/gi, ' ')
@@ -15665,7 +15813,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     for (let x = 0; x < W0; x++) {
       let dark = 0, run = 0, maxRun = 0;
       for (let y = 0; y < H0; y++) {
-        if (gray[y * W0 + x] < 185) {
+        if (gray[y * W0 + x] < 195) {
           dark++;
           run++;
           if (run > maxRun) maxRun = run;
@@ -15673,7 +15821,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
           run = 0;
         }
       }
-      if (dark >= H0 * 0.58 && maxRun >= H0 * 0.30) vCandidates.push(x);
+      if (dark >= H0 * 0.25 && maxRun >= H0 * 0.20) vCandidates.push(x);
     }
     const vLines = clusterGridPeaks(vCandidates, 4).filter((v, idx, arr) => idx === 0 || v - arr[idx - 1] >= 18);
     if (vLines.length < 5) return null;
@@ -15694,9 +15842,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         const span = Math.max(1, ex - sx + 1);
         let dark = 0;
         for (let x = sx; x <= ex; x++) {
-          if (gray[rowOff + x] < 192) dark++;
+          if (gray[rowOff + x] < 198) dark++;
         }
-        if (dark >= span * 0.44) hitCols++;
+        if (dark >= span * 0.24) hitCols++;
       }
       if (hitCols >= minHitCols) hCandidates.push(y);
     }
@@ -15736,7 +15884,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     }
     const isDarkBg = pxCount > 0 && (lumaSum / pxCount) < 115;
     // Giữ thang xám mượt (levels contrast stretch) + tự đảo màu nếu ảnh nền tối chữ sáng (Dark Mode)
-    const blackPt = isDarkBg ? 45 : 75, whitePt = isDarkBg ? 215 : 205, span = whitePt - blackPt;
+    const blackPt = isDarkBg ? 45 : 55, whitePt = isDarkBg ? 215 : 222, span = whitePt - blackPt;
     for (let i = 0; i < d.length; i += 4) {
       const g = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
       let v;
@@ -15750,13 +15898,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     ctx.putImageData(imgData, 0, 0);
   }
 
-  function buildColumnStripForOcr(img, x0, x1, hLines, rowIndices) {
+  function buildColumnStripForOcr(img, x0, x1, hLines, rowIndices, margin = 2, minScale = 0) {
     const rowHeights = rowIndices.map(r => Math.max(6, (hLines[r + 1] - 2) - (hLines[r] + 2)));
     const minRowH = Math.min(...rowHeights);
-    const scale = (img.width < 700 || minRowH < 20) ? 4.4 : 3.4;
-    const padX = 28, padY = 24, gapY = 40;
-    const sx = Math.min(img.width - 1, Math.max(0, x0 + 4));
-    const sw = Math.max(4, Math.min(img.width - sx, (x1 - 4) - sx));
+    const scale = Math.max(minScale, (img.width < 950 || minRowH < 24) ? 4.6 : 3.6);
+    const padX = 32, padY = 28, gapY = 54;
+    const sx = Math.min(img.width - 1, Math.max(0, x0 + margin));
+    const sw = Math.max(4, Math.min(img.width - sx, (x1 - margin) - sx));
     const cellW = Math.round(sw * scale);
     const bands = [];
     let totalH = padY;
@@ -15844,12 +15992,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     for (let r = 1; r < hLines.length - 1; r++) dataRowIndices.push(r);
     if (!dataRowIndices.length) return null;
 
-    const runChunkedColumnOcr = async (colObj, lang, statusLabel) => {
+    const runChunkedColumnOcr = async (colObj, lang, statusLabel, margin = 4, minScale = 0) => {
       if (!colObj) return [];
       const allWords = [];
       for (let start = 0; start < dataRowIndices.length; start += 5) {
         const chunk = dataRowIndices.slice(start, start + 5);
-        const strip = buildColumnStripForOcr(img, colObj.x0, colObj.x1, hLines, chunk);
+        const strip = buildColumnStripForOcr(img, colObj.x0, colObj.x1, hLines, chunk, margin, minScale);
         setOcrStatus(statusLabel + (dataRowIndices.length > 5 ? ` (${start + 1}-${start + chunk.length}/${dataRowIndices.length})` : '...'));
         const res = await Tesseract.recognize(strip.dataUrl, lang);
         const words = res?.data?.words || [];
@@ -15870,24 +16018,30 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     const nameColObj = nameCol >= 0 ? cols.find(x => x.c === nameCol) : null;
     const qtyColObj = qtyCol >= 0 ? cols.find(x => x.c === qtyCol) : null;
 
-    const codeByRow = await runChunkedColumnOcr(codeColObj, 'eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Mã hàng`);
-    const nameByRow = await runChunkedColumnOcr(nameColObj, 'vie+eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Tên linh kiện`);
-    const qtyByRow = await runChunkedColumnOcr(qtyColObj, 'eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Số lượng`);
+    const codeByRow = await runChunkedColumnOcr(codeColObj, 'eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Mã hàng`, 2, 0);
+    const nameByRow = await runChunkedColumnOcr(nameColObj, 'vie+eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Tên linh kiện`, 2, 0);
+    const qtyByRow = await runChunkedColumnOcr(qtyColObj, 'eng', `OCR bảng ảnh ${imgIdx + 1}/${totalImgs}: Đang đọc cột Số lượng`, 1, 4.8);
 
     const outLines = [];
     for (const r of dataRowIndices) {
-      const rawCodeJoin = groupWordsToText(codeByRow[r] || [], '', 0)
+      let rawCodeJoin = groupWordsToText(codeByRow[r] || [], '', 0)
         .replace(/§/g, 'S')
         .replace(/\$/g, 'S')
+        .replace(/,/g, '.')
         .replace(/\s+/g, '')
         .replace(/[|[\]{}]/g, '')
+        .replace(/^1([3579]\.\d{4,5})/i, 'I$1')
+        .replace(/^SS\.AT\./i, 'SS.1T.')
         .trim();
-      const rawName = fixOcrHwTypos(groupWordsToText(nameByRow[r] || [], ' ', 15)
+      let rawName = fixOcrHwTypos(groupWordsToText(nameByRow[r] || [], ' ', 15)
         .replace(/[|[\]{}]/g, ' ')
-        .replace(/^(?:[0-9A-Za-z><)\](\s.]{1,22}?(?:Mới|Moi|2nd)\s*[.:]*\s*|[A-Za-z0-9>)\]]{1,2}(?:\.\d{2}){1,6}\.\s*)/i, '')
+        .replace(/^(?:[0-9A-Za-z><)\](\s.&]{1,22}?(?:Mới|Moi|M&i|Mi)\s*[.:]*\s*|[A-Za-z0-9>)\]]{1,2}(?:\.\d{2}){1,6}\.\s*)/i, '')
+        .replace(/^(?:[0-9A-Za-z><)\](\s.]{0,12}?)(2nd)\s*[.:]*\s*/i, '2nd ')
+        .replace(/\b2nd(?=[A-Za-zĐÂÊÔƯĂ])/gi, '2nd ')
         .replace(/^[\d><)\]\s.]{1,6}(?=[A-ZĐÂÊÔƯĂ])/, '')
-        .replace(/\(\s*Ean\s*[0-9 ]*\)/gi, ' ')
-        .replace(/\bBh\s*\d{1,2}T\b/gi, ' ')
+        .replace(/\(\s*(?:Ean|Eat|Ear)\s*[0-9 A-Za-z/]*\)?/gi, ' ')
+        .replace(/\b[BE]h\s*\d{1,2}T\b.*$/gi, ' ')
+        .replace(/\b(?:C|Bh|Br)\s*\d{1,2}T\b/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim());
       const rawQtyStr = groupWordsToText(qtyByRow[r] || [], ' ', 0)
@@ -15897,10 +16051,29 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const qM = rawQtyStr.match(/-?\d+/);
       const qty = qM ? parseInt(qM[0], 10) : 1;
 
+      // Đồng bộ công suất nguồn nếu mã SKU có số W rõ (vd P.CM.650 -> sửa 350W thành 650W)
+      const codeWatt = rawCodeJoin.match(/\.([4-9]\d0|1\d{3})(?:\.|$)/);
+      if (codeWatt && /\b[3-9]\d0\s*W\b/i.test(rawName)) {
+        rawName = rawName.replace(/\b[3-9]\d0(\s*W)\b/i, codeWatt[1] + '$1');
+      }
+
       const nf = foldVi(rawName);
       if (!rawCodeJoin && !rawName) continue;
-      if (/^(?:total\s*qty|tong\s*cong|bang\s*chu|thu\s*truong)/i.test(nf)) continue;
+      if (/^(?:total\s*qty|tong\s*cong)/i.test(nf)) break;
+      if (/^(?:bang\s*chu|thu\s*truong|nguoi\s*giao|kiem\s*tra)/i.test(nf)) continue;
+      if (/(?:trieu|nghin|tram|muoi|dong\s*chan)\b/i.test(nf) && !/\b(?:cpu|main|ram|vga|ssd|hdd|psu|case|tan|man|intel|amd|asus|msi|gigabyte|asrock|colorful|kingston|corsair|cooler|linktech|thermalright)\b/i.test(nf)) continue;
+      if (!rawCodeJoin && !rawQtyStr && /^(?:thiet\s*bi\s*mang|phu\s*kien|ban\s*ghe|linh\s*kien|danh\s*muc)/i.test(nf)) continue;
       if (qty <= 0 || /^ck\./i.test(rawCodeJoin) || /giam\s*gia\s*ban|chiet\s*khau/i.test(nf)) continue;
+
+      const labelMap = {
+        MAINBOARD: 'Mainboard', CPU: 'CPU', CRU: 'CPU', RAM: 'RAM', TANNHIET: 'Tản nhiệt',
+        PSU: 'Nguồn PSU', VGA: 'VGA', BANPHIM: 'Bàn phím', CHUOT: 'Chuột',
+        MANHINH: 'Màn hình', SWICH: 'Switch', SWITCH: 'Switch', GHE: 'Ghế',
+        BAN: 'Bàn', LOT: 'Lót chuột', UPS: 'UPS', POWER: 'Phụ kiện nút nguồn',
+        DEMAIN: 'Phụ kiện đế main', MANG: 'Dây mạng', DIEN: 'Ổ điện', LAN: 'Hạt mạng'
+      };
+      const codeNorm = rawCodeJoin.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const groupPrefix = (!/[.\-]/.test(rawCodeJoin) && labelMap[codeNorm]) ? labelMap[codeNorm] : '';
 
       // CHỈ ưu tiên [SKU:...] khi đoạn trích SKU khớp đúng với tồn kho (sl > 0); không khớp thì bỏ qua mã sai & dò theo Tên SP!
       const matched = rawCodeJoin ? matchOcrSkuToInventory(rawCodeJoin, rawName) : null;
@@ -15909,7 +16082,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       if (inStockSku) {
         outLines.push(`[SKU:${inStockSku.ma}] x${Math.max(1, qty)} — ${finalName}`);
       } else if (finalName) {
-        outLines.push(`x${Math.max(1, qty)} — ${finalName}${rawCodeJoin ? ' (Tìm theo tên, mã phiếu: ' + rawCodeJoin + ')' : ''}`);
+        if (groupPrefix) outLines.push(`x${Math.max(1, qty)} — ${groupPrefix}: ${finalName}`);
+        else outLines.push(`x${Math.max(1, qty)} — ${finalName}${rawCodeJoin ? ' (Tìm theo tên, mã phiếu: ' + rawCodeJoin + ')' : ''}`);
       }
     }
     return outLines.length ? outLines.join('\n') : null;
