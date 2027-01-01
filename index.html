@@ -13203,6 +13203,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
   function unmashPromptText(s) {
     let t = String(s || '').replace(/¡/g, 'i');
+    // Tách danh sách đánh số trên 1 dòng (vd: "1. CPU: ... 2. Mainboard: ... 3. RAM: ...")
+    t = t.replace(/\s+(?=\d{1,2}[.)]\s*(?:CPU|Main(?:board)?|RAM|Card|VGA|[ỔO]\s*c[ứu]ng|SSD|HDD|T[ảa]n|Qu[ạa]t|Ngu[ồo]n|PSU|V[ỏo]\s*Case|Case|M[àa]n|Ph[íi]m|Chu[ộo]t)\b)/gi, '\n');
     // Tách dấu "/" khi nối các linh kiện (nhưng giữ nguyên 1/2, 2/4...)
     t = t.replace(/(?<=[A-Za-z0-9])\s*\/\s*(?=[A-Za-z0-9])/g, ', ');
     // Chỉ tách từ khóa phần cứng trên từng token viết dính liền dài (>= 12 ký tự, không có dấu chấm SKU)
