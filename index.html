@@ -1016,11 +1016,11 @@ body.rename-mode [data-rename-key]{
   </div>
 
   <div class="sb-nav">
-    <button class="tab-btn active" data-tab="tab-tonkho" data-sub="tkSubKho" data-rename-key="nav_tonkho" title="Tồn Kho &amp; Nạp File">
+    <button class="tab-btn" data-tab="tab-tonkho" data-sub="tkSubKho" data-rename-key="nav_tonkho" title="Tồn Kho &amp; Nạp File">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h6"/></svg>
       <span class="lbl">Tồn Kho</span>
     </button>
-    <button class="tab-btn" data-tab="tab-tonkho" data-sub="tkSubAi" data-rename-key="nav_builder" title="Relaw Builder — AI Lên Cấu Hình">
+    <button class="tab-btn active" data-tab="tab-tonkho" data-sub="tkSubAi" data-rename-key="nav_builder" title="Relaw Builder — AI Lên Cấu Hình">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
       <span class="lbl">Relaw Builder</span>
     </button>
@@ -1042,8 +1042,8 @@ body.rename-mode [data-rename-key]{
 <div class="app-main">
 <header class="app-topbar">
   <div>
-    <h1 id="topPageTitle">Quản Lý &amp; Tồn Kho</h1>
-    <div class="sub" id="topPageSub">Thống kê kho hàng, Research tồn kho &amp; nạp file Excel HTSoft</div>
+    <h1 id="topPageTitle">Relaw Builder</h1>
+    <div class="sub" id="topPageSub">Bóc tách tin nhắn, ảnh báo giá OCR &amp; kiểm tra tương thích phần cứng</div>
   </div>
   <div class="top-right">
     <button type="button" class="rn-toggle-btn" id="btnRenameMode" title="Bật để bấm đổi tên các nút (hoặc Chuột phải vào nút bất kỳ)">✏️ Đổi tên nút</button>
@@ -1059,7 +1059,7 @@ body.rename-mode [data-rename-key]{
 <!-- ==================== TAB 1: TỒN KHO + AI BÓC TÁCH & CHECK TƯƠNG THÍCH ==================== -->
 <section id="tab-tonkho" class="tab-pane active">
   <div class="tk-wrap">
-    <div id="tkSubKho" class="tk-sub active">
+    <div id="tkSubKho" class="tk-sub">
     <div class="tk-head">
       <div>
         <h2 id="dbGreeting">Tra cứu tồn kho &amp; Thống kê chi nhánh</h2>
@@ -1247,7 +1247,7 @@ body.rename-mode [data-rename-key]{
     <div class="meta" id="note" style="margin-top:8px"></div>
     </div><!-- /tkSubKho -->
 
-    <div id="tkSubAi" class="tk-sub">
+    <div id="tkSubAi" class="tk-sub active">
     <div class="ai-box">
       <div class="ai-head">
         <h3>Relaw Builder — Bóc tách tin nhắn &amp; Ảnh báo giá</h3>
@@ -12257,11 +12257,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         specs.tags.push('Tản nước (Rad ' + specs.radSize + ')');
       } else {
         specs.coolerType = 'AIR';
-        specs.isHighEndAir = /PEERLESS|ASSASSIN|PHANTOM\s*SPIRIT|FROST|AK620|AG620|NH-?D15|2\s*THAP|DUAL\s*TOWER|6\s*ONG|\bPA120\b|\bPS120\b/.test(sNoAcc);
+        specs.isHighEndAir = /PEERLESS|ASSASSIN|PHANTOM\s*SPIRIT|FROST|AK620|AG620|HX6280|KF620|NH-?D15|2\s*THAP|THAP\s*DOI|DUAL\s*TOWER|DOUBLE\s*TOWER|6\s*ONG|\bPA120\b|\bPS120\b/.test(sNoAcc);
         const hM = sNoAcc.match(/(?:CAO|HEIGHT|H)\s*[:=\-]?\s*(\d{2,3})\s*MM/);
         const isCompactAir = /CR-?1200|CR-?1400|\b9CM\b|\b92MM\b|LOW\s*PROFILE|TAN\s*THAP|\bE3\b|\bK200\b/.test(sNoAcc);
         specs.coolerH = hM ? +hM[1] : (specs.isHighEndAir ? 158 : (isCompactAir ? 128 : 155));
-        specs.towers = (specs.isHighEndAir && /2\s*THAP|DUAL\s*TOWER|DOUBLE\s*TOWER|PEERLESS|ASSASSIN|PHANTOM\s*SPIRIT|AK620|AG620|NH-?D15|\bPA120\b|\bPS120\b/.test(sNoAcc)) ? 2 : 1;
+        specs.towers = (specs.isHighEndAir && /2\s*THAP|THAP\s*DOI|DUAL\s*TOWER|DOUBLE\s*TOWER|PEERLESS|ASSASSIN|PHANTOM\s*SPIRIT|AK620|AG620|HX6280|KF620|NH-?D15|\bPA120\b|\bPS120\b/.test(sNoAcc)) ? 2 : 1;
         specs.isZin = isZin;
         specs.tags.push(isZin ? 'Tản Zin' : (specs.towers === 2 ? 'Tản khí 2 tháp' : 'Tản khí 1 tháp'));
       }
@@ -12452,9 +12452,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const sl = +r[3] || 0;
       const gia = +r[4] || 0;
       const invName = String(r[6] || '').trim();
-      if (!m[ma]) m[ma] = { ma, canonicalSku, ten, invoiceName: invName, is2nd, isEolOrDemo, stockGroup, sl: 0, gia, k: {} };
+      const img = String(r[7] || '').trim();
+      const desc = String(r[8] || '').trim();
+      if (!m[ma]) m[ma] = { ma, canonicalSku, ten, invoiceName: invName, img, desc, is2nd, isEolOrDemo, stockGroup, sl: 0, gia, k: {} };
       if (ten && !m[ma].ten) m[ma].ten = ten;
       if (invName && !m[ma].invoiceName) m[ma].invoiceName = invName;
+      if (img && !m[ma].img) m[ma].img = img;
+      if (desc && !m[ma].desc) m[ma].desc = desc;
       if (is2nd) m[ma].is2nd = true;
       if (isEolOrDemo) m[ma].isEolOrDemo = true;
       m[ma].sl += sl;
@@ -12591,12 +12595,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const stockGroup = l?.stockGroup || t?.stockGroup || '';
       const canonicalSku = l?.canonicalSku || t?.canonicalSku || ma.replace(/\.TT2?$/i, '');
       const invoiceName = l?.invoiceName || t?.invoiceName || '';
+      const img = l?.img || t?.img || '';
+      const desc = l?.desc || t?.desc || '';
       const cat = detectCategory(ma, ten);
       const itemSpecs = extractSpecs(cat, ma, ten, is2nd);
       if (isEolOrDemo) { itemSpecs.isEolOrDemo = true; itemSpecs.tags.push('EOL/Demo'); }
       if (stockGroup && stockGroup !== 'Linh kiện') itemSpecs.tags.push(stockGroup);
       merged[ma] = {
-        ma, canonicalSku, ten, invoiceName, is2nd, isEolOrDemo, stockGroup, cat,
+        ma, canonicalSku, ten, invoiceName, img, desc, is2nd, isEolOrDemo, stockGroup, cat,
         specs: itemSpecs,
         sl, gia, k,
         sourceType, sourceLabel,
@@ -12630,17 +12636,25 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     if (data && (data.lkien || data.tong)) {
       STOCK_FILES = { lkien: data.lkien || null, tong: data.tong || null };
       rebuildMergedStock();
+      setTimeout(() => syncFromGoogleSheet(true), 350);
       return;
     }
     if (data && Array.isArray(data.rows) && data.rows.length) {
       STOCK_FILES = { lkien: null, tong: { name: 'Cache cũ', time: data.time || '', hasStockCol: true, rows: data.rows } };
       rebuildMergedStock();
+      setTimeout(() => syncFromGoogleSheet(true), 350);
       return;
     }
     STOCK_FILES = { lkien: null, tong: null };
     rebuildMergedStock();
     syncFromGoogleSheet(true);
   }
+
+  let _lastAutoSyncAt = 0;
+  setInterval(() => { syncFromGoogleSheet(true); }, 10 * 60 * 1000);
+  window.addEventListener('focus', () => {
+    if (Date.now() - _lastAutoSyncAt > 5 * 60 * 1000) syncFromGoogleSheet(true);
+  });
 
   const GSHEET_URL_KEY = 'NSL_GSHEET_ID_V1';
   const DEFAULT_GSHEET_ID = '1-edPJE5fv4SrJTCpEnHDDzS4cM-2MgrUgn2yEQLcvXU';
@@ -12732,7 +12746,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         grid = parseCsvGrid(csvText);
       }
       if (!grid || grid.length < 2) throw new Error('Sheet trống');
-      let hdr = 0, cK = 0, cM = 1, cT = 2, cS = 3, cG = 4, cInv = -1;
+      let hdr = 0, cK = 0, cM = 1, cT = 2, cS = 3, cG = 4, cInv = -1, cImg = -1, cDesc = -1;
       for (let i = 0; i < Math.min(grid.length, 15); i++) {
         const h = (grid[i] || []).map(x => foldVi(String(x || '').trim()));
         const mIdx = h.findIndex(c => /^(sku|ma(\s*hang|\s*sp)?)$/.test(c));
@@ -12743,6 +12757,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
           cS = h.findIndex(c => /^(sl|so\s*luong|ton|ton\s*kho)$/.test(c));
           cG = h.findIndex(c => /(?:gia\s*ban\s*le|gia\s*le|ban\s*le|don\s*gia|gia\s*ban|\bgia\b|retail)/.test(c) && !/nhap|von|si/.test(c));
           cInv = h.findIndex(c => /xuat\s*hoa\s*don|hoa\s*don|\bxhd\b|ten\s*hd/.test(c));
+          cImg = h.findIndex(c => /^(hinh(\s*anh)?|anh(\s*sp)?|img|image|photo|link\s*anh|thumb)/.test(c));
+          cDesc = h.findIndex(c => /^(mo\s*ta|chi\s*tiet|thong\s*so|desc(ription)?|ghi\s*chu)/.test(c));
           break;
         }
       }
@@ -12759,10 +12775,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
           cS >= 0 ? parseExcelNum(r[cS]) : 0,
           cG >= 0 ? parseExcelNum(r[cG]) : 0,
           '',
-          cInv >= 0 ? String(r[cInv] || '').trim() : ''
+          cInv >= 0 ? String(r[cInv] || '').trim() : '',
+          cImg >= 0 ? String(r[cImg] || '').trim() : '',
+          cDesc >= 0 ? String(r[cDesc] || '').trim() : ''
         ]);
       }
       if (!rows.length) throw new Error('Không đọc được dòng SKU nào từ Google Sheet');
+      _lastAutoSyncAt = Date.now();
       const nowStr = new Date().toLocaleString('vi-VN');
       STOCK_FILES.lkien = {
         name: 'Google Sheet • TỒN KHO NSL MỖI NGÀY',
@@ -13201,10 +13220,46 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     return 1;
   }
 
+  function parsePriceRangeFromClause(clFold) {
+    const f = String(clFold || '');
+    const rM = f.match(/(?:tam|khoang|gia|tu)?\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)?\s*[-–~]\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)/i);
+    if (rM) {
+      const a = parseFloat(rM[1].replace(',', '.')) * 1000000;
+      const b = parseFloat(rM[2].replace(',', '.')) * 1000000;
+      return { priceMin: Math.min(a, b), priceMax: Math.max(a, b) };
+    }
+    const maxM = f.match(/(?:duoi|<=|toi\s*da|khong\s*qua)\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)/i);
+    if (maxM) return { priceMin: 0, priceMax: parseFloat(maxM[1].replace(',', '.')) * 1000000 };
+    const singleM = f.match(/(?:tam|khoang)\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)/i);
+    if (singleM) {
+      const v = parseFloat(singleM[1].replace(',', '.')) * 1000000;
+      return { priceMin: Math.round(v * 0.75), priceMax: Math.round(v * 1.25) };
+    }
+    return { priceMin: 0, priceMax: 0 };
+  }
+
+  function extractWarrantyText(ten) {
+    const m = String(ten || '').match(/\b(?:bh|bt|bao\s*hanh)\s*[:.]?\s*(\d{1,2}\s*(?:t|th|thang|nam|m))/i);
+    return m ? ('BH ' + m[1].replace(/\s+/g, '').toUpperCase()) : '';
+  }
+
   function unmashPromptText(s) {
     let t = String(s || '').replace(/¡/g, 'i');
     // Tách danh sách đánh số trên 1 dòng (vd: "1. CPU: ... 2. Mainboard: ... 3. RAM: ...")
     t = t.replace(/\s+(?=\d{1,2}[.)]\s*(?:CPU|Main(?:board)?|RAM|Card|VGA|[ỔO]\s*c[ứu]ng|SSD|HDD|T[ảa]n|Qu[ạa]t|Ngu[ồo]n|PSU|V[ỏo]\s*Case|Case|M[àa]n|Ph[íi]m|Chu[ộo]t)\b)/gi, '\n');
+    // Gộp các dòng phụ ("Mã: ...", "(Nếu không có ...)", "Ưu tiên: ...", "Hoặc: ...") vào dòng linh kiện ngay trước đó
+    const rawL = t.replace(/\r/g, '').split('\n');
+    const mergedL = [];
+    for (const ln of rawL) {
+      const tr = ln.trim();
+      if (!tr) continue;
+      if (mergedL.length && /^(?:\(?\s*(?:m[ãa]\s*:|n[ếe]u\s+kh[ôo]ng\s+c[óo]|uu\s*ti[êe]n\s*:|[ưu]u\s*ti[êe]n\s*:|ho[ặa]c\s*:|g[ợo]i\s*[ýy]\s*:))/i.test(tr)) {
+        mergedL[mergedL.length - 1] += ' | ' + tr;
+      } else {
+        mergedL.push(tr.replace(/\(\s*t[ùu]y\s*ch[ọo]n\s*\)\s*:/gi, ':'));
+      }
+    }
+    t = mergedL.join('\n');
     // Tách dấu "/" khi nối các linh kiện (nhưng giữ nguyên 1/2, 2/4...)
     t = t.replace(/(?<=[A-Za-z0-9])\s*\/\s*(?=[A-Za-z0-9])/g, ', ');
     // Chỉ tách từ khóa phần cứng trên từng token viết dính liền dài (>= 12 ký tự, không có dấu chấm SKU)
@@ -13340,10 +13395,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     const global2nd = /\b(?:bo\s*pc|bo\s*may|dan\s*pc|dan\s*may|full\s*bo|cau\s*hinh|tat\s*ca)\s*(?:cu|2nd)\b|\bfull\s*(?:cu|2nd)\b/i.test(lowFold);
 
-    // Chỉ bắt ngân sách khi có 'tr' / 'triệu' (KHÔNG dùng 'm\b' để tránh dính B760M / B850M!)
+    // Chỉ bắt ngân sách tổng khi không phải tầm giá riêng của 1 linh kiện (hỗ trợ cả "20 🍠", "20 củ", "20tr")
+    const budgetScanFold = rawLinesList
+      .filter(l => {
+        const lf = foldVi(l);
+        const isSinglePartLine = /^\s*(?:\d{1,2}[.)]\s*)?(?:cpu|main|mainboard|ram|vga|card|cac|ssd|hdd|o\s*cung|tan|cooler|nguon|psu|case|vo|man\s*hinh)\b/i.test(lf)
+          && !/\b(?:ca\s*bo|full\s*bo|bo\s*pc|dan\s*pc|cau\s*hinh|bo\s*man)\b/i.test(lf);
+        return !isSinglePartLine;
+      })
+      .map(l => foldVi(l))
+      .join(' ');
     let budgetVnd = 0;
-    const budgetRangeM = lowFold.match(/\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu)?\s*[-–~]\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu)\b/i);
-    const budgetM = budgetRangeM ? null : lowFold.match(/(?:tam|khoang|duoi|ngan\s*sach|budget|tai\s*chinh|<=?)?\s*\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu)\b/i);
+    const budgetRangeM = budgetScanFold.match(/\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)?\s*[-–~]\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)(?=\s|$|[.,;!?])/i);
+    const budgetM = budgetRangeM ? null : budgetScanFold.match(/(?:tam|khoang|duoi|ngan\s*sach|budget|tai\s*chinh|<=?)?\s*\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)(?=\s|$|[.,;!?])/i);
     if (budgetRangeM) budgetVnd = Math.round(parseFloat(budgetRangeM[2].replace(',', '.')) * 1000000);
     else if (budgetM) budgetVnd = Math.round(parseFloat(budgetM[1].replace(',', '.')) * 1000000);
 
@@ -13406,6 +13470,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const clFold = foldVi(cl);
       const cleanCpu = cpuMatch[0].replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
       const forbidKF = /(?:khong\s*(?:lay|chon|dung)\s*(?:ban\s*)?k?f\b|bat\s*buoc\s*(?:co\s*)?igpu|phai\s*co\s*igpu|\buhd\s*770\b|\bco\s*igpu\b)/i.test(clFold);
+      const wantBothPkg = /(?:box\s*hoac\s*tray|tray\s*hoac\s*box).*(?:ca\s*2|hai\s*ban|2\s*ban)|bao\s*gia\s*ca\s*2/i.test(clFold);
       const brands = detectBrandsInPrompt(cl);
       requests['CPU'] = {
         key: cpuLabelCl ? stripClauseLabel(cpuLabelCl) : cleanCpu,
@@ -13415,8 +13480,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         brands,
         requireIgpu: forbidKF,
         forbidKF: forbidKF,
-        requireTray: /\btray\b/i.test(clFold),
-        requireBox: /\bbox\b|\bb\.ch\b/i.test(clFold),
+        wantBothPkg,
+        requireTray: !wantBothPkg && /\btray\b/i.test(clFold),
+        requireBox: !wantBothPkg && /\bbox\b|\bb\.ch\b/i.test(clFold),
         want2nd: has2ndMarker(cl) || (global2nd && !hasNewMarker(cl))
       };
       if (cpuLabelCl) msgWithoutCpu = msgWithoutCpu.replace(cpuLabelCl, ' ');
@@ -13484,7 +13550,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         }
       }
       const vm = (srcStr + ' ' + cl).match(/\b(\d{1,2})\s*g(?:b)?(?!hz)\b/i);
-      const brands = detectBrandsInPrompt(cl);
+      const clVgaFold = foldVi(cl);
+      const brands = detectBrandsInPrompt(cl.split(/hoac\s*(?:mau|loai|card)/i)[0] || cl);
+      const preferCheapest = /re\s*nhat/i.test(clVgaFold);
+      const prRange = parsePriceRangeFromClause(clVgaFold);
       requests['VGA'] = {
         key: cl ? stripClauseLabel(cl) : vgaMatch[0].trim(),
         qty: 1,
@@ -13494,6 +13563,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         wantSuper: /\bsuper\b|\d{4}s\b/i.test(srcStr + ' ' + cl),
         brand: brands[0] || '',
         brands,
+        preferCheapest,
+        priceMin: prRange.priceMin,
+        priceMax: prRange.priceMax,
         want2nd: has2ndMarker(cl) || (global2nd && !hasNewMarker(cl))
       };
       if (cl && msgWithoutVga.includes(cl)) msgWithoutVga = msgWithoutVga.replace(cl, ' ');
@@ -13515,10 +13587,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     const ramMatch = ramExplicitMatch || msgForRam.match(/\b(\d{1,2}\s?g(?:b)?(?!hz)(?:\s*\(?\d+\s*[x×]\s*\d+\)?)?(?:\s*(?:ddr3|ddr4|ddr5|d3|d4|d5))?)\b/i);
     if (ramClause || ramMatch) {
       const cl = ramClause || findClauseForMatch(pcClauses, ramMatch[0]) || localContextSlice(msgWithoutVga, ramMatch.index, ramMatch[0].length);
-      const brands = detectBrandsInPrompt(cl);
-      const busM = foldVi(cl).match(/\b(3200|3600|4800|5200|5600|6000|6400|7200)\s*(?:mhz)?\b/);
+      const ramAltSplit = cl.split(/\|\s*\(?\s*n[ếe]u\s+kh[ôo]ng\s+c[óo][^:]*:/i);
+      const primaryRamCl = ramAltSplit[0] || cl;
+      const altRamCl = ramAltSplit[1] ? ramAltSplit[1].replace(/\)\s*$/, '').trim() : '';
+      const brands = detectBrandsInPrompt(primaryRamCl);
+      const busM = foldVi(primaryRamCl).match(/\b(3200|3600|4800|5200|5600|6000|6400|7200)\s*(?:mhz)?\b/);
       requests['RAM'] = {
-        key: ramClause ? stripClauseLabel(ramClause) : ramMatch[0].trim(),
+        key: ramClause ? stripClauseLabel(primaryRamCl) : ramMatch[0].trim(),
+        altKey: altRamCl,
+        altBrands: altRamCl ? detectBrandsInPrompt(altRamCl) : [],
         qty: 1,
         brand: brands[0] || '',
         brands,
@@ -13551,19 +13628,21 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       }
     }
 
-    // 6. Tản nhiệt CPU — giữ trọn tên model (hỗ trợ cả "Quạt giải nhiệt", "MasterLiquid 360"...)
-    const coolerLabelCl = findLabeledClause(pcClauses, /^(?:tan(?:\s*nhiet)?(?:\s*cpu)?|quat\s*(?:giai|tan)\s*nhiet|aio|cooler)\s*:/i);
-    const coolerRe = /(?:^|[\s,;:+(\-])((?:(?:tan|quat\s*(?:giai|tan))\s*(?:nhiet\s*)?(?:nuoc|khi|aio)?(?:\s*(?:120|240|280|360))?(?:\s*argb)?|aio\s*(?:120|240|280|360)(?:\s*argb)?|fan\s*cpu|tan\s*cpu|f\.cp|masterliquid[^,;]*|peerless\s*assassin[^,;]*|phantom\s*spirit[^,;]*|cr-?1000[^,;]*|ak620[^,;]*|ag620[^,;]*))(?=$|[\s,;:+)\-/])/i;
+    // 6. Tản nhiệt CPU — giữ trọn tên model (hỗ trợ cả "Quạt giải nhiệt", "MasterLiquid 360", "tản khí tháp đôi tầm 1–1,5 triệu"...)
+    const coolerLabelCl = findLabeledClause(pcClauses, /^(?:tan(?:\s*nhiet)?(?:\s*cpu)?|quat\s*(?:giai|tan)\s*nhiet|aio|cooler)(?:\s*\([^)]*\))?\s*:/i);
+    const coolerRe = /(?:^|[\s,;:+(\-])((?:(?:tan|quat\s*(?:giai|tan))\s*(?:nhiet\s*)?(?:nuoc|khi|aio)?(?:\s*(?:thap\s*doi|2\s*thap|120|240|280|360))?(?:\s*argb)?|aio\s*(?:120|240|280|360)(?:\s*argb)?|fan\s*cpu|tan\s*cpu|f\.cp|masterliquid[^,;]*|peerless\s*assassin[^,;]*|phantom\s*spirit[^,;]*|cr-?1000[^,;]*|ak620[^,;]*|ag620[^,;]*))(?=$|[\s,;:+)\-/])/i;
     const coolerSafeClauses = pcClauses.filter(c => !/^(?:ram|ddr[345]|ssd|nvme|main(?:board)?|vga|card)\b/i.test(foldVi(stripClauseLabel(c))));
     const coolerClauseMatched = coolerLabelCl || coolerSafeClauses.find(c => coolerRe.test(foldVi(c))) || '';
     const coolerMatch = (coolerClauseMatched ? foldVi(coolerClauseMatched) : pcFold).match(coolerRe);
     const coolerCl = coolerClauseMatched || (coolerMatch ? findClauseForMatch(pcClauses, coolerMatch[1]) : '') || '';
     const coolerTextCheck = foldVi(coolerCl || (coolerMatch ? coolerMatch[1] : '') || pcFold);
-    const userAskedAirCooler = /tan\s*(?:nhiet\s*)?khi|peerless\s*assassin|phantom\s*spirit|frost\s*spirit|ak\d{3}|ag\d{3}|cr-?1000|se-?2\d{2}|hyper\s*212|nh-?d15|\bpa120\b|\bps120\b/i.test(coolerTextCheck);
+    const userAskedAirCooler = /tan\s*(?:nhiet\s*)?khi|thap\s*doi|2\s*thap|dual\s*tower|peerless\s*assassin|phantom\s*spirit|frost\s*spirit|ak\d{3}|ag\d{3}|cr-?1000|se-?2\d{2}|hyper\s*212|nh-?d15|\bpa120\b|\bps120\b/i.test(coolerTextCheck);
     const userAskedAioCooler = /tan\s*(?:nhiet\s*)?nuoc|\baio\b|masterliquid|liquid\s*(?:120|240|280|360)|frozen\s*warframe|aqua\s*elite|omni\s*\d{3}/i.test(coolerTextCheck);
+    const wantDualTower = /thap\s*doi|2\s*thap|dual\s*tower/i.test(coolerTextCheck);
     if (coolerLabelCl || coolerMatch) {
       const cl = coolerCl;
       const brands = detectBrandsInPrompt(cl);
+      const coolerPr = parsePriceRangeFromClause(foldVi(cl));
       requests['Tản nhiệt CPU'] = {
         key: stripClauseLabel(cl) || (coolerMatch ? coolerMatch[1].trim() : 'tản nhiệt CPU'),
         qty: 1,
@@ -13571,6 +13650,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         brands,
         wantAirCooler: userAskedAirCooler && !userAskedAioCooler,
         wantAioCooler: userAskedAioCooler,
+        wantDualTower,
+        priceMin: coolerPr.priceMin,
+        priceMax: coolerPr.priceMax,
         want2nd: has2ndMarker(cl) || (global2nd && !hasNewMarker(cl))
       };
     }
@@ -13796,7 +13878,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       : ['CPU', 'Mainboard', 'RAM', 'VGA', 'SSD', 'Tản nhiệt CPU', 'Case', 'Nguồn (PSU)'];
     const pcCoreCount = Object.keys(requests).filter(k => CORE_CATS.includes(k)).length;
     const isExplicitMultiLineList = hasDirectQuoteList || (rawLinesList.length >= 4 && Object.keys(requests).length >= 4 && !/\b(?:len\s*bo|full\s*bo|tu\s*van\s*bo|build\s*giup)\b/i.test(pcFold));
-    const hasExplicitPcIntent = /bo pc|bo may|full bo|len cau hinh|dan pc|dan may|build pc/.test(pcFold) || (!requests['Laptop'] && !requests['Máy in'] && /gaming|do hoa|van phong|\bvp\b|\d+\s*(?:tr|trieu)/.test(pcFold));
+    const hasExplicitPcIntent = /bo pc|bo may|full bo|len cau hinh|dan pc|dan may|build pc/.test(pcFold) || (!requests['Laptop'] && !requests['Máy in'] && /gaming|do hoa|van phong|\bvp\b|\d+\s*(?:tr|trieu|cu\b|🍠)/.test(pcFold));
     const isSparseCombo = !isExplicitMultiLineList && pcCoreCount >= 1 && pcCoreCount <= 6;
 
     let missingFromQuoteList = [];
@@ -14599,7 +14681,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       }
 
       if (cat === 'Tản nhiệt CPU') {
-        if (context.userAskedAioCooler || (context.highEndCpu && !context.userAskedAirCooler)) {
+        if (reqMeta.wantDualTower) {
+          const isDual = it.specs.towers === 2 || /thap\s*doi|2\s*thap|dual|pa120|ps120|ak620|ag620|hx6280|nh-?d15|frost\s*(?:spirit|commander)|assassin\s*(?:iv|iii|3|4)/i.test(foldVi(it.ma + ' ' + it.ten));
+          if (isDual) score += 380;
+          else if (it.specs.coolerType === 'AIR') score -= 280;
+          else score -= 180;
+        } else if (context.userAskedAioCooler || (context.highEndCpu && !context.userAskedAirCooler)) {
           if (it.specs.coolerType === 'AIO' && (it.specs.radSize || 0) >= 360) score += 175;
           else if (it.specs.coolerType === 'AIO' && (it.specs.radSize || 0) >= 240) score += 120;
           else if (it.specs.coolerType === 'AIO') score += 60;
@@ -14611,6 +14698,32 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
             if ((it.specs.coolerH || 155) <= 135) score += 25;
           }
         }
+      }
+
+      if ((reqMeta.priceMin > 0 || reqMeta.priceMax > 0) && it.gia > 0) {
+        const pMin = reqMeta.priceMin || 0;
+        const pMax = reqMeta.priceMax || Infinity;
+        if (it.gia >= pMin && it.gia <= pMax) {
+          score += 280;
+        } else if (it.gia < pMin) {
+          const gap = (pMin - it.gia) / Math.max(pMin, 1);
+          score -= Math.min(260, 120 + gap * 220);
+        } else {
+          const gap = (it.gia - pMax) / Math.max(pMax, 1);
+          score -= Math.min(260, 120 + gap * 220);
+        }
+      }
+
+      if (reqMeta.altKey && mmStats.codeMatched === 0) {
+        const altToks = extractModelTokens(cat, reqMeta.altKey);
+        const hayBare = expandSkuSearchText(it).replace(/[^a-z0-9]/g, '');
+        const altHits = altToks.filter(t => hayBare.includes(t.replace(/[^a-z0-9]/g, ''))).length;
+        if (altHits > 0) score += altHits * 110;
+        if (reqMeta.altBrands?.length && it.specs.brand && reqMeta.altBrands.includes(it.specs.brand)) score += 65;
+      }
+
+      if (reqMeta.preferCheapest && it.gia > 0 && mmStats.codeMatched === 0) {
+        score += Math.max(0, 140 - it.gia / 250000);
       }
 
       if (cat === 'Nguồn (PSU)') {
@@ -14691,7 +14804,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       }
 
       if (context.budgetVnd > 0 && it.gia > 0) {
-        const shareMap = { 'CPU': 0.23, 'VGA': 0.38, 'Mainboard': 0.13, 'RAM': 0.08, 'SSD': 0.06, 'Tản nhiệt CPU': 0.05, 'Case': 0.04, 'Nguồn (PSU)': 0.05 };
+        const shareMap = context.hasMonitor
+          ? { 'CPU': 0.21, 'VGA': 0.30, 'Mainboard': 0.12, 'RAM': 0.08, 'SSD': 0.06, 'Tản nhiệt CPU': 0.03, 'Case': 0.03, 'Nguồn (PSU)': 0.04, 'Màn hình': 0.13 }
+          : { 'CPU': 0.23, 'VGA': 0.38, 'Mainboard': 0.13, 'RAM': 0.08, 'SSD': 0.06, 'Tản nhiệt CPU': 0.05, 'Case': 0.04, 'Nguồn (PSU)': 0.05 };
         const target = context.budgetVnd * (shareMap[cat] || 0.1);
         const diffRatio = Math.abs(it.gia - target) / Math.max(target, 1);
         score += Math.max(-25, 35 - diffRatio * 30);
@@ -15082,6 +15197,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       userAskedAirCooler: !!parsed.userAskedAirCooler,
       userAskedAioCooler: !!parsed.userAskedAioCooler,
       budgetVnd: parsed.budgetVnd || 0,
+      hasMonitor: !!parsed.requests['Màn hình'],
       prefer1TbSsd: !!parsed.prefer1TbSsd,
       mbForm: '',
       reqCoolerType: '',
@@ -15102,6 +15218,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       let finalQty = obj.qty || 1;
 
       if (cat === 'CPU' && ch) {
+        if (obj.wantBothPkg && Array.isArray(res.alternatives)) {
+          const curPkg = ch.specs.pkgType;
+          const otherPkg = res.alternatives.find(a => a.ma !== ch.ma && a.specs.pkgType && a.specs.pkgType !== curPkg && a.sl > 0);
+          if (otherPkg) {
+            const lbl = otherPkg.specs.pkgType === 'B_CH' ? 'Bản Box' : 'Bản Tray';
+            res.notes.push(`${lbl} khác còn hàng: ${otherPkg.ma} — ${fmt(otherPkg.gia)} (Tồn: ${otherPkg.sl})`);
+          }
+        }
         if (ch.specs.socket && !context.cpuSocket) context.cpuSocket = ch.specs.socket;
         if (ch.specs.highEnd) {
           context.highEndCpu = true;
@@ -15318,8 +15442,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         : exactOkHtml;
 
       const wrapCell = (inner) => `<div class="u470-cell"><div class="u470-in">${inner}</div></div>`;
+      const bhTxt = extractWarrantyText(it.ten);
+      const bhBadge = bhTxt ? `<span class="spec-pill ok">${esc(bhTxt)}</span>` : '';
+      const mediaBadge = (it.img || it.desc) ? `<button type="button" class="sm" data-preview-sku="${esc(it.ma)}" style="padding:2px 7px;font-size:11px;margin-left:4px" title="Xem hình ảnh &amp; mô tả sản phẩm">${it.img ? '🖼️ Ảnh' : '📄 Mô tả'}</button>` : '';
       const skuPillHtml = `<div class="ux u008 u008-inline" data-copy-sku="${esc(it.ma)}"><div class="u008-box"><code class="u008-code" title="Bấm để copy mã SKU">${esc(it.ma)}</code><button class="u008-btn" type="button" aria-label="Copy mã ${esc(it.ma)}"><svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></button><span class="u008-tip" role="status"></span></div></div>`;
-      const specsHtml = (it.specs.tags || []).map((t, ti) => {
+      const specsHtml = bhBadge + (it.specs.tags || []).map((t, ti) => {
           let cls = '';
           if (ti === 0 && t === it.specs.brand) cls = 'brand';
           else if (t.includes('2nd')) cls = 'old';
@@ -15330,7 +15457,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         }).join('');
       return `<tr class="u470-r" data-row-slot="${idx}">
         <td>${wrapCell(`<b style="color:var(--ink)">${esc(slot.cat)}</b><div class="nm" style="font-size:11.5px">${esc(slot.keyText)}</div>`)}</td>
-        <td>${wrapCell(`${skuPillHtml}<div class="nm" style="margin-top:4px">${esc(it.ten)}</div>${notesHtml}`)}</td>
+        <td>${wrapCell(`${skuPillHtml}${mediaBadge}<div class="nm" style="margin-top:4px">${esc(it.ten)}</div>${notesHtml}`)}</td>
         <td>${wrapCell(`
           <div style="display:flex;flex-direction:column;gap:4px">
             <input type="search" class="row-search-inp" data-search-slot="${idx}" placeholder="Tìm nhanh SKU / tên trong nhóm ${esc(slot.cat)}..." value="${esc(slot._searchFilter || '')}" style="width:100%;padding:4px 8px;font-size:11.5px;border:1px solid #cbd5e1;border-radius:7px;background:#fff">
@@ -17020,10 +17147,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const srcPill = it.sourceType === 'LK'
         ? '<span class="spec-pill src-lk">Kho LK</span>'
         : (it.sourceType === 'TONG' ? '<span class="spec-pill src-tong">' + (it.is2nd ? 'Nhóm 2 • Tổng' : 'Kho tổng') + '</span>' : '');
+      const mediaBtn = (it.img || it.desc) ? `<button type="button" class="sm" data-preview-sku="${esc(it.ma)}" style="padding:2px 7px;font-size:11px;margin-left:6px" title="Xem hình ảnh &amp; mô tả sản phẩm">${it.img ? '🖼️ Ảnh' : '📄 Mô tả'}</button>` : '';
       let html = `<tr class="r" data-m="${esc(it.ma)}">
         <td class="sku"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><div class="ux u008 u008-inline" data-copy-sku="${esc(it.ma)}"><div class="u008-box"><code class="u008-code" title="Bấm để copy mã SKU">${esc(it.ma)}</code><button class="u008-btn" type="button" aria-label="Copy mã ${esc(it.ma)}"><svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></button><span class="u008-tip" role="status"></span></div></div> ${it.specs.brand ? `<span class="spec-pill brand">${esc(it.specs.brand)}</span>` : ''} ${srcPill} ${it.is2nd ? '<span class="spec-pill old">2nd</span>' : ''} ${it.isEolOrDemo ? '<span class="spec-pill warn">EOL/Demo</span>' : ''} ${it.specs.pkgType === 'TR_V' ? '<span class="spec-pill vat">Tr.V</span>' : ''}</div></td>
         <td><span style="font-size:12px;background:#f1f5f9;color:#334155;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap">${esc(it.cat)}</span></td>
-        <td class="nm">${esc(it.ten)}${extraInfo}</td>
+        <td class="nm">${esc(it.ten)}${mediaBtn}${extraInfo}</td>
         <td class="n ${sl <= 0 ? 'z' : ''}">${sl.toLocaleString('vi-VN')}</td>
         <td class="n" style="color:var(--ink);font-weight:700">${fmt(it.gia)}</td>
         <td><button class="add ${ins ? 'in' : ''}" data-a="${esc(it.ma)}">${ins ? 'Đã chọn' : 'Chọn'}</button></td>
@@ -17049,6 +17177,33 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     window.NSL_GET_DASHBOARD_DATA = () => ({ items: ITEMS, branch: PREFERRED_BRANCH, build: CURRENT_BUILD, cart: CART, getBranchStock, fmt });
     if (window.NSL_DASHBOARD_REFRESH) window.NSL_DASHBOARD_REFRESH();
   }
+
+  document.addEventListener('click', e => {
+    const pv = e.target.closest('[data-preview-sku]');
+    if (!pv) return;
+    e.stopPropagation();
+    const it = ITEM_MAP[pv.dataset.previewSku];
+    if (!it) return;
+    let modal = document.getElementById('nslProdPreviewModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'nslProdPreviewModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:16px';
+      modal.onclick = (ev) => { if (ev.target === modal) modal.style.display = 'none'; };
+      document.body.appendChild(modal);
+    }
+    const bh = extractWarrantyText(it.ten);
+    modal.innerHTML = `<div style="background:var(--card,#fff);color:var(--ink,#0f172a);max-width:520px;width:100%;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:85vh;overflow:auto">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px">
+        <div><code style="font-weight:700;font-size:13px">${esc(it.ma)}</code> ${bh ? `<span class="spec-pill ok">${esc(bh)}</span>` : ''}<div style="font-weight:700;font-size:15px;margin-top:4px">${esc(it.ten)}</div></div>
+        <button type="button" class="sm" onclick="document.getElementById('nslProdPreviewModal').style.display='none'">✕</button>
+      </div>
+      ${it.img ? `<div style="text-align:center;margin:10px 0;background:#f8fafc;border-radius:12px;padding:10px"><img src="${esc(it.img)}" alt="${esc(it.ten)}" style="max-width:100%;max-height:260px;object-fit:contain;border-radius:8px" onerror="this.parentElement.style.display='none'"></div>` : ''}
+      <div style="display:flex;gap:12px;font-size:13px;margin:8px 0"><span>Giá lẻ: <b>${fmt(it.gia)}</b></span><span>Tổng tồn: <b>${it.sl}</b></span></div>
+      ${it.desc ? `<div style="font-size:13px;line-height:1.55;white-space:pre-wrap;background:rgba(148,163,184,.12);padding:10px 12px;border-radius:10px;margin-top:8px">${esc(it.desc)}</div>` : '<div style="font-size:12.5px;color:#64748b">Chưa có mô tả chi tiết cho mã này.</div>'}
+    </div>`;
+    modal.style.display = 'flex';
+  });
 
   $('#tb').addEventListener('click', e => {
     const inlineCopy = e.target.closest('.u008-inline');
