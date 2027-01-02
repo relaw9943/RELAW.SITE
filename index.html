@@ -1906,10 +1906,10 @@ function parseCompanyText(raw){
   const em=full.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   if(em) res.email=em[0];
 
-  const mstM=full.match(/(?:mã\s*số\s*thuế|m\.?s\.?t|mst)\s*[:\-]?\s*([0-9][0-9\- ]{7,15})/i);
-  if(mstM) res.mst=mstM[1].trim();
+  const mstM=full.match(/(?:mã\s*số\s*thuế|m\.?s\.?t|mst)(?:\s*\([^)]*\))?\s*[:\-]?\s*([0-9][0-9\-]{8,14})/i);
+  if(mstM) res.mst=mstM[1].replace(/\s+/g,'').trim();
   else {
-    const bareTax=full.match(/\b(0[1-9]\d{8}(?:-\d{3})?)\b/);
+    const bareTax=full.match(/\b(\d{10}(?:-\d{3})?)\b/);
     if(bareTax) res.mst=bareTax[1];
   }
 
@@ -1949,7 +1949,7 @@ function parseCompanyText(raw){
     }
   }
 
-  const addrM=full.match(/(?:địa\s*chỉ(?:\s*trụ\s*sở)?|trụ\s*sở|dia\s*chi)\s*[:\-]?\s*(.+?)(?=\s*(?:đại\s*diện|mã\s*số\s*thuế|mst|điện\s*thoại|sđt|email|chức\s*vụ|\n|$))/i);
+  const addrM=full.match(/(?:địa\s*chỉ(?:\s*trụ\s*sở(?:\s*chính)?|\s*thuế)?|trụ\s*sở|dia\s*chi)(?:\s*\([^)]*\))?\s*[:\-]?\s*(.+?)(?=\s*(?:đại\s*diện|mã\s*số\s*thuế|mst|điện\s*thoại|sđt|email|chức\s*vụ|\n|$))/i);
   if(addrM) res.addr=addrM[1].replace(/,\s*$/,'').trim();
 
   const ctyLabeled=full.match(/(?:tên\s*(?:công\s*ty|đơn\s*vị|khách\s*hàng)|bên\s*a|bên\s*mua)\s*[:\-]?\s*((?:công\s*ty|cty|dntn|htx|ngân\s*hàng|viện|bệnh\s*viện|trường)[^\n]+)/i);
