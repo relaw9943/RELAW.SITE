@@ -12302,6 +12302,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       if (/FULL\s*MODULAR/.test(sNoAcc)) { specs.modular = 'Full Modular'; specs.tags.push('Full Modular'); }
       else if (/SEMI\s*MODULAR/.test(sNoAcc)) { specs.modular = 'Semi Modular'; specs.tags.push('Semi Modular'); }
       if (/ATX\s*3\.[01]|PCIE\s*5/.test(sNoAcc)) { specs.atx3 = true; specs.tags.push('ATX 3.x'); }
+      const isSfxPsu = /\bSFX(?:-?L)?\b|\bTGFX\b/.test(sNoAcc) || /\.TGFX\./.test(s);
+      specs.psuForm = isSfxPsu ? 'SFX' : 'ATX';
+      if (isSfxPsu) specs.tags.push('SFX (ITX)');
     }
 
     if (cat === 'VGA') {
@@ -12681,7 +12684,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     return rows;
   }
 
-  function fetchGsheetViaJsonp(sheetId) {
+  function fetchGsheetViaJsonp(sheetId, sheetName = '') {
     return new Promise((resolve, reject) => {
       const cbName = '__nslGsheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
       const s = document.createElement('script');
@@ -12720,7 +12723,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         cleanup();
         reject(new Error('Không tải được Google Sheet (do mất mạng hoặc Sheet chưa mở quyền "Bất kỳ ai có đường liên kết")'));
       };
-      s.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=${encodeURIComponent('out:json;responseHandler:' + cbName)}&_=${Date.now()}`;
+      const sheetParam = sheetName ? `&sheet=${encodeURIComponent(sheetName)}` : '';
+      s.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=${encodeURIComponent('out:json;responseHandler:' + cbName)}${sheetParam}&_=${Date.now()}`;
       document.head.appendChild(s);
     });
   }
@@ -12781,6 +12785,41 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         ]);
       }
       if (!rows.length) throw new Error('Không đọc được dòng SKU nào từ Google Sheet');
+      // Tự động đọc thêm tab ALL_PRODUCTS (nếu có trong cùng file Sheet) để ghép Link ảnh chính & Thông số / Mô tả theo SKU
+      try {
+        const metaGrid = await fetchGsheetViaJsonp(savedId, 'ALL_PRODUCTS');
+        if (metaGrid && metaGrid.length >= 2) {
+          let mHdr = 0, mcSku = 0, mcImg = -1, mcDesc = -1;
+          for (let i = 0; i < Math.min(metaGrid.length, 5); i++) {
+            const mh = (metaGrid[i] || []).map(x => foldVi(String(x || '').trim()));
+            const si = mh.findIndex(c => /^(sku|ma(\s*hang|\s*sp)?)$/.test(c));
+            if (si >= 0) {
+              mHdr = i; mcSku = si;
+              mcImg = mh.findIndex(c => /^(link\s*anh(\s*chinh)?|hinh(\s*anh)?|img|image)/.test(c) && !/tat\s*ca/.test(c));
+              if (mcImg < 0) mcImg = mh.findIndex(c => /link\s*anh/.test(c));
+              mcDesc = mh.findIndex(c => /thong\s*so|mo\s*ta|chi\s*tiet|desc/.test(c));
+              break;
+            }
+          }
+          const metaMap = {};
+          for (let i = mHdr + 1; i < metaGrid.length; i++) {
+            const mr = metaGrid[i];
+            if (!mr || !mr[mcSku]) continue;
+            const skuU = String(mr[mcSku]).trim().toUpperCase();
+            if (!skuU) continue;
+            const imgVal = mcImg >= 0 ? String(mr[mcImg] || '').trim() : '';
+            const descVal = mcDesc >= 0 ? String(mr[mcDesc] || '').trim() : '';
+            if (imgVal || descVal) metaMap[skuU] = { img: imgVal, desc: descVal };
+          }
+          for (const r of rows) {
+            const hit = metaMap[String(r[1] || '').trim().toUpperCase()];
+            if (hit) {
+              if (!r[7] && hit.img) r[7] = hit.img;
+              if (!r[8] && hit.desc) r[8] = hit.desc;
+            }
+          }
+        }
+      } catch (metaErr) { /* Tab ALL_PRODUCTS chưa tạo hoặc không có -> bỏ qua êm */ }
       _lastAutoSyncAt = Date.now();
       const nowStr = new Date().toLocaleString('vi-VN');
       STOCK_FILES.lkien = {
@@ -13395,19 +13434,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     const global2nd = /\b(?:bo\s*pc|bo\s*may|dan\s*pc|dan\s*may|full\s*bo|cau\s*hinh|tat\s*ca)\s*(?:cu|2nd)\b|\bfull\s*(?:cu|2nd)\b/i.test(lowFold);
 
-    // Chỉ bắt ngân sách tổng khi không phải tầm giá riêng của 1 linh kiện (hỗ trợ cả "20 🍠", "20 củ", "20tr")
+    // Chỉ bắt ngân sách tổng khi không phải tầm giá riêng của 1 linh kiện (hỗ trợ cả "20 🍠", "20 củ", "20tr", "20 tr+ màn")
     const budgetScanFold = rawLinesList
       .filter(l => {
         const lf = foldVi(l);
-        const isSinglePartLine = /^\s*(?:\d{1,2}[.)]\s*)?(?:cpu|main|mainboard|ram|vga|card|cac|ssd|hdd|o\s*cung|tan|cooler|nguon|psu|case|vo|man\s*hinh)\b/i.test(lf)
+        const isLabeledSinglePart = /^\s*(?:\d{1,2}[.)]\s*)?(?:cpu|main(?:board)?|bo\s*mach|ram|vga|card|cac|ssd|hdd|o\s*cung|tan(?:\s*nhiet)?(?:\s*cpu)?|cooler|nguon|psu|case|vo(?:\s*case)?)\s*(?:\([^)]*\))?\s*:/i.test(lf)
           && !/\b(?:ca\s*bo|full\s*bo|bo\s*pc|dan\s*pc|cau\s*hinh|bo\s*man)\b/i.test(lf);
-        return !isSinglePartLine;
+        return !isLabeledSinglePart;
       })
       .map(l => foldVi(l))
       .join(' ');
     let budgetVnd = 0;
-    const budgetRangeM = budgetScanFold.match(/\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)?\s*[-–~]\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)(?=\s|$|[.,;!?])/i);
-    const budgetM = budgetRangeM ? null : budgetScanFold.match(/(?:tam|khoang|duoi|ngan\s*sach|budget|tai\s*chinh|<=?)?\s*\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)(?=\s|$|[.,;!?])/i);
+    const budgetRangeM = budgetScanFold.match(/\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)?\s*[-–~]\s*(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)(?=\s|$|[.,;!?+\-/])/i);
+    const budgetM = budgetRangeM ? null : budgetScanFold.match(/(?:tam|khoang|duoi|ngan\s*sach|budget|tai\s*chinh|<=?)?\s*\b(\d{1,3}(?:[.,]\d)?)\s*(?:tr|trieu|cu\b|🍠)(?=\s|$|[.,;!?+\-/])/i);
     if (budgetRangeM) budgetVnd = Math.round(parseFloat(budgetRangeM[2].replace(',', '.')) * 1000000);
     else if (budgetM) budgetVnd = Math.round(parseFloat(budgetM[1].replace(',', '.')) * 1000000);
 
@@ -13913,6 +13952,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     const singleStick = /\b1\s*[x×]\s*\d|\b1\s*thanh\b|\bsingle\b/i.test(lowNoVga);
     const noRgb = /(?:khong|ko|k)\s*(?:can|lay|thich|muon)?\s*(?:rgb|argb|led|den)/i.test(pcFold);
     const wantMesh = /mat\s*luoi|\bmesh\b|\bairflow\b|thoang\s*khi/i.test(pcFold);
+    const wantFullFan = /\b(?:full\s*fan|full\s*quat|lap\s*(?:du|full)\s*(?:fan|quat)|kin\s*(?:fan|quat)|du\s*(?:fan|quat))\b/i.test(pcFold);
     const dimmM = pcFold.match(/\b([24])\s*khe(?:\s*ram)?\b/);
     const reqDimmSlots = dimmM ? +dimmM[1] : 0;
 
@@ -13937,7 +13977,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     return {
       requests, extraSlots, globalDdr, explicitDdr, globalColor, global2nd,
-      wantFishTank, noFishTank, wantFanCase, wantArgb, noRgb, wantMesh, reqDimmSlots, customerOwned,
+      wantFishTank, noFishTank, wantFanCase, wantFullFan, wantArgb, noRgb, wantMesh, reqDimmSlots, customerOwned,
       ramTotalGB: autoRamTotal, ramStickTarget, ramKitMatch, singleStick,
       userAskedAirCooler, userAskedAioCooler, budgetVnd,
       prefer1TbSsd: budgetVnd >= 45000000 || isHeavyWork,
@@ -14737,6 +14777,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         if (minW >= 750 && !reqMeta.psuTier && ['GOLD', 'PLATINUM', 'TITANIUM'].includes(it.specs.psuTier)) score += 120;
         else if (minW >= 650 && it.specs.psuTier && it.specs.psuTier !== 'WHITE') score += 25;
         if (minW >= 750 && /ATX\s*3\.[01]|PCIE\s*5(?:\.\d)?|12VHPWR/i.test(it.ma + ' ' + it.ten)) score += 60;
+        const explicitSfxReq = /\b(?:sfx|tgfx)\b/i.test(qNorm);
+        const isItxTarget = !!context.isItxCase || /\b(?:itx|sff)\b/i.test(qNorm);
+        if (!explicitSfxReq) {
+          if (isItxTarget) {
+            score += (it.specs.psuForm === 'SFX') ? 260 : -180;
+          } else {
+            score += (it.specs.psuForm === 'SFX') ? -480 : 80;
+          }
+        }
       }
 
       if (cat === 'Màn hình') {
@@ -14782,8 +14831,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       }
 
       if (context.preferredColor && it.specs.color) {
-        if (it.specs.color === context.preferredColor) score += 40;
-        else score -= 40;
+        const isVisualSlot = (cat === 'Tản nhiệt CPU' || cat === 'Case' || cat === 'Fan Case');
+        const w = isVisualSlot ? 220 : 60;
+        if (it.specs.color === context.preferredColor) score += w;
+        else score -= w;
       }
 
       if ((cat === 'SSD' || cat === 'HDD') && reqNormCap && it.specs.capNorm) {
@@ -15054,6 +15105,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         else warnings.push(`Khách yêu cầu chuẩn <b>${tierLabelAdv(rqPsu.psuTier)}</b> nhưng nguồn gợi ý là <b>${tierLabelAdv(psu.specs.psuTier)}</b> — kho chưa có mã đúng chuẩn.`);
       }
       okNotes.push(`Thông tin nguồn đang chọn: <b>${actualW || '?'}W</b>${psu.specs.brand ? ' • Hãng <b>' + esc(psu.specs.brand) + '</b>' : ''} • <b>${tierLabelAdv(psu.specs.psuTier)}</b>${psu.specs.modular ? ' • ' + psu.specs.modular : ''}${psu.specs.atx3 ? ' • ATX 3.x' : ''}.`);
+      if (caseIt) {
+        const isItxCase = caseIt.specs.form === 'ITX' || /\b(?:itx|sff)\b/i.test(caseIt.ma + ' ' + caseIt.ten);
+        if (psu.specs.psuForm === 'SFX' && !isItxCase) {
+          warnings.push(`NGUỒN SFX / TGFX KHÔNG HỢP CASE LỚN: <b>${esc(psu.ma)}</b> là nguồn chuẩn nhỏ <b>SFX</b> dành cho case <b>ITX</b> (dây ngắn, khung nhỏ) — không phù hợp với case <b>${esc(caseIt.ma)}</b>, nên đổi sang nguồn chuẩn <b>ATX</b>.`);
+        } else if (psu.specs.psuForm !== 'SFX' && isItxCase) {
+          warnings.push(`KIỂM TRA KÍCH THƯỚC NGUỒN ITX: Case <b>${esc(caseIt.ma)}</b> là case <b>ITX</b> nhỏ gọn — nên ưu tiên nguồn chuẩn <b>SFX / TGFX</b> để lắp vừa.`);
+        }
+      }
     }
 
     if (cpu && cooler) {
@@ -15117,6 +15176,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       errors.push(`CẤN MAINBOARD: Main chuẩn <b>ATX</b> không lắp vừa Case <b>${esc(pcCase.ma)}</b> (chỉ hỗ trợ M-ATX/ITX).`);
     }
 
+    if (cooler && pcCase && cooler.specs.color && pcCase.specs.color && cooler.specs.color !== pcCase.specs.color) {
+      warnings.push(`LỆCH TÔNG MÀU: Tản nhiệt <b>${esc(cooler.ma)}</b> (${esc(cooler.specs.color)}) đang khác màu với Case <b>${esc(pcCase.ma)}</b> (${esc(pcCase.specs.color)}) — nên chọn cùng tông để đồng bộ thẩm mỹ.`);
+    }
+
+    const hasFanInBuild = slots.some(x => x.cat === 'Fan Case' && x.chosen);
+    if (pcCase && pcCase.specs.isFishTank && !pcCase.specs.hasFan && !hasFanInBuild) {
+      warnings.push(`CASE BỂ CÁ CHƯA KÈM FAN: <b>${esc(pcCase.ma)}</b> không có sẵn quạt — nên tư vấn thêm <b>Fan Gió Ngược</b> (Hông/Đáy hút vào) + <b>Fan Gió Thuận</b> (Sau/Nóc thổi ra) để đảm bảo airflow.`);
+    }
+
     if (mon && vga) {
       if (mon.specs.resolution === '4K' && (vga.specs.recWatt || 0) <= 550) {
         warnings.push(`Màn hình <b>4K</b> đi với VGA tầm trung <b>${esc(vga.ma)}</b> phù hợp làm việc/xem phim; chơi game AAA ở 4K nên hạ xuống 2K hoặc nâng VGA lên dòng <b>RTX 4070S / 5070+</b>.`);
@@ -15171,6 +15239,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
     const useCaseInfo = classifyUseCaseAndBudget(foldVi($('#aiPrompt').value || ''), parsed.budgetVnd || 0);
 
+    const caseOrCoolerColorSrc = foldVi((parsed.requests['Case']?.key || '') + ' ' + (parsed.requests['Tản nhiệt CPU']?.key || '') + ' ' + (parsed.requests['VGA']?.key || ''));
+    const inferredExplicitColor = parsed.globalColor || (/\b(?:trang|white)\b/.test(caseOrCoolerColorSrc) ? 'White' : (/\b(?:den|black)\b/.test(caseOrCoolerColorSrc) ? 'Black' : ''));
     const context = {
       useCase: useCaseInfo.useCase,
       targetCpuTier: useCaseInfo.targetCpuTier,
@@ -15180,8 +15250,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       ddr: parsed.explicitDdr ? parsed.globalDdr : (platformForcesDdr5 ? 'DDR5' : (parsed.globalDdr || '')),
       explicitDdr: !!parsed.explicitDdr,
       ddrForced: platformForcesDdr5,
-      preferredColor: parsed.globalColor,
-      colorLocked: !!parsed.globalColor,
+      preferredColor: inferredExplicitColor,
+      colorLocked: !!inferredExplicitColor,
       wantFishTank: !!parsed.wantFishTank,
       noFishTank: !!parsed.noFishTank,
       wantFanCase: !!parsed.wantFanCase,
@@ -15286,12 +15356,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         context.reqCoolerType = ch.specs.coolerType || '';
         context.reqCoolerH = ch.specs.coolerH || 155;
         context.reqRadSize = ch.specs.radSize || 240;
+        if (ch.specs.color && !context.colorLocked) context.preferredColor = ch.specs.color;
       }
-      if (cat === 'Case' && ch?.specs.color && !context.colorLocked) {
-        context.preferredColor = ch.specs.color;
+      if (cat === 'Case' && ch) {
+        if (ch.specs.form === 'ITX' || /\b(?:itx|sff)\b/i.test(ch.ma + ' ' + ch.ten)) context.isItxCase = true;
+        if (ch.specs.color && !context.colorLocked) context.preferredColor = ch.specs.color;
       }
       if (cat === 'VGA' && ch) {
         context.vgaTier = getVgaTier(ch);
+        if (ch.specs.color && !context.colorLocked && !context.preferredColor) context.preferredColor = ch.specs.color;
         if (ch.specs.recWatt) {
           const cpuAdd = context.highEndCpu ? (ch.specs.recWatt >= 750 ? 100 : 50) : 0;
           context.minWatt = Math.max(context.minWatt, ch.specs.recWatt + cpuAdd);
@@ -15323,13 +15396,116 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy);
     });
 
-    if (parsed.wantFanCase) {
+    function computeCaseAirflowPlan(caseIt, coolerIt) {
+      const descF = foldVi((caseIt?.desc || '') + ' ' + (caseIt?.ten || ''));
+      const isFishTank = !!caseIt?.specs?.isFishTank || /be\s*ca|ho\s*ca|kinh|panorama|fish\s*tank/i.test(descF);
+      const isAtX = caseIt?.specs?.maxBoard === 'ATX' || caseIt?.specs?.maxBoard === 'E-ATX';
+
+      const parseZoneCount = (re) => {
+        const m = descF.match(re);
+        if (!m) return 0;
+        const n = parseInt(m[1], 10);
+        return (n >= 1 && n <= 4) ? n : 0;
+      };
+
+      let top = parseZoneCount(/(?:noc|tren|top)\s*[:\-]?\s*(\d)\s*[x×*]\s*120/i);
+      let sideOrFront = parseZoneCount(/(?:ben\s*hong|hong|side|mat\s*truoc|truoc|front)\s*[:\-]?\s*(\d)\s*[x×*]\s*120/i);
+      let bottom = parseZoneCount(/(?:day|duoi|bottom)\s*[:\-]?\s*(\d)\s*[x×*]\s*120/i);
+      let rear = parseZoneCount(/(?:sau|rear|back)\s*[:\-]?\s*(\d)\s*[x×*]\s*120/i);
+      const fromDesc = (top + sideOrFront + bottom + rear) > 0;
+
+      if (!fromDesc) {
+        if (isFishTank) {
+          sideOrFront = isAtX ? 3 : 2;
+          bottom = isAtX ? 3 : 2;
+          top = isAtX ? 3 : 2;
+          rear = 1;
+        } else {
+          sideOrFront = isAtX ? 3 : 2;
+          bottom = 0;
+          top = 2;
+          rear = 1;
+        }
+      }
+
+      // Trừ slot AIO radiator (nếu có gắn tản nước)
+      if (coolerIt && coolerIt.specs.coolerType === 'AIO') {
+        const radFans = (coolerIt.specs.radSize || 240) >= 360 ? 3 : ((coolerIt.specs.radSize || 240) >= 240 ? 2 : 1);
+        if (top >= radFans) top -= radFans;
+        else if (top > 0) top = 0;
+        else if (sideOrFront >= radFans) sideOrFront -= radFans;
+      }
+
+      // Trừ fan gắn sẵn trên Case (nếu có)
+      if (caseIt?.specs?.hasFan) {
+        const preM = foldVi(caseIt.ten || '').match(/(\d)\s*(?:f|fan|quat)\b/);
+        let pre = preM ? parseInt(preM[1], 10) : 3;
+        const takeRear = Math.min(rear, pre > 0 ? 1 : 0);
+        rear -= takeRear; pre -= takeRear;
+        const takeFront = Math.min(sideOrFront, pre);
+        sideOrFront -= takeFront; pre -= takeFront;
+        if (pre > 0 && bottom > 0) { const tb = Math.min(bottom, pre); bottom -= tb; pre -= tb; }
+        if (pre > 0 && top > 0) { const tt = Math.min(top, pre); top -= tt; }
+      }
+
+      const revCount = isFishTank ? (sideOrFront + bottom) : bottom;
+      const fwdCount = isFishTank ? (top + rear) : (sideOrFront + top + rear);
+      return { revCount, fwdCount, top, sideOrFront, bottom, rear, isFishTank, fromDesc };
+    }
+
+    if (parsed.wantFullFan || (parsed.wantFanCase && !CURRENT_BUILD.some(s => s.cat === 'Fan Case'))) {
       const caseSlot = CURRENT_BUILD.find(s => s.cat === 'Case');
-      const hasFanCase = CURRENT_BUILD.some(s => s.cat === 'Fan Case');
-      if (!hasFanCase) {
-        const caseColor = caseSlot?.chosen?.specs.color || context.preferredColor || 'Black';
-        const fanCtx = { ...context, preferredColor: caseColor, colorLocked: true };
-        const fr = findBestSkuForSlot('Fan Case', { key: 'fan case argb' }, fanCtx);
+      const coolerSlot = CURRENT_BUILD.find(s => s.cat === 'Tản nhiệt CPU');
+      const caseColor = caseSlot?.chosen?.specs.color || context.preferredColor || 'Black';
+      const fanBaseCtx = { ...context, preferredColor: caseColor, colorLocked: true };
+
+      if (parsed.wantFullFan) {
+        // Xóa dòng Fan Case generic cũ (nếu có) để chia rõ Thuận / Ngược chuẩn Airflow
+        for (let i = CURRENT_BUILD.length - 1; i >= 0; i--) {
+          if (CURRENT_BUILD[i].cat === 'Fan Case') CURRENT_BUILD.splice(i, 1);
+        }
+        const plan = computeCaseAirflowPlan(caseSlot?.chosen, coolerSlot?.chosen);
+        const insertAfter = (slotObj) => {
+          const lastFanIdx = CURRENT_BUILD.reduce((acc, s, i) => (s.cat === 'Fan Case' ? i : acc), -1);
+          const idx = lastFanIdx >= 0 ? lastFanIdx + 1 : (caseSlot ? CURRENT_BUILD.indexOf(caseSlot) + 1 : CURRENT_BUILD.length);
+          CURRENT_BUILD.splice(idx, 0, slotObj);
+        };
+        if (plan.revCount > 0) {
+          const frRev = findBestSkuForSlot('Fan Case', { key: 'fan case argb gio nguoc' }, { ...fanBaseCtx, fanDir: 'rev' });
+          if (frRev.chosen) {
+            const pack = frRev.chosen.specs.fanPack || 1;
+            insertAfter({
+              cat: 'Fan Case',
+              keyText: `Full Fan Hút (Gió Ngược — Hông/Đáy)`,
+              reqMeta: { fanDir: 'rev' },
+              qty: Math.max(1, Math.ceil(plan.revCount / pack)),
+              autoAdded: false,
+              chosen: frRev.chosen,
+              alternatives: frRev.alternatives,
+              usedFallback2nd: false,
+              notes: [`Airflow chuẩn ${plan.fromDesc ? 'theo thông số Case' : 'theo form Case'}: ${plan.revCount} fan Gió Ngược (${plan.sideOrFront ? plan.sideOrFront + ' Hông' : ''}${plan.sideOrFront && plan.bottom ? ' + ' : ''}${plan.bottom ? plan.bottom + ' Đáy' : ''}) hút gió mát vào, khoe mặt đẹp.`]
+            });
+          }
+        }
+        if (plan.fwdCount > 0) {
+          const frFwd = findBestSkuForSlot('Fan Case', { key: 'fan case argb gio thuan' }, { ...fanBaseCtx, fanDir: 'norm' });
+          if (frFwd.chosen) {
+            const pack = frFwd.chosen.specs.fanPack || 1;
+            insertAfter({
+              cat: 'Fan Case',
+              keyText: `Full Fan Xả (${plan.isFishTank ? 'Gió Thuận — Nóc/Sau' : 'Gió Thuận — Trước/Nóc/Sau'})`,
+              reqMeta: { fanDir: 'norm' },
+              qty: Math.max(1, Math.ceil(plan.fwdCount / pack)),
+              autoAdded: false,
+              chosen: frFwd.chosen,
+              alternatives: frFwd.alternatives,
+              usedFallback2nd: false,
+              notes: [`Airflow chuẩn: ${plan.fwdCount} fan Gió Thuận (${plan.top ? plan.top + ' Nóc' : ''}${plan.top && plan.rear ? ' + ' : ''}${plan.rear ? plan.rear + ' Sau' : ''}${!plan.isFishTank && plan.sideOrFront ? ' + ' + plan.sideOrFront + ' Trước' : ''}) đẩy khí nóng ra ngoài.`]
+            });
+          }
+        }
+      } else {
+        const fr = findBestSkuForSlot('Fan Case', { key: 'fan case argb' }, fanBaseCtx);
         if (fr.chosen) {
           const pack = fr.chosen.specs.fanPack || 1;
           const slot = {
