@@ -12230,7 +12230,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       const hM = sNoAcc.match(/(?:CAO|MAX|COOLER|TAN(?:\s*NHIET)?)\s*[:<=\-]?\s*(\d{2,3})\s*MM/);
       specs.maxCoolerH = hM ? +hM[1] : (/SLIM|HTPC/.test(sNoAcc) ? 85 : (/\bMINI\b|\bITX\b|NANO/.test(sNoAcc) ? 148 : 160));
 
-      if (/\b(BE\s?CA|HO\s?CA|FISH\s?TANK|PANO(RAMA|RAMIC)?|SEAMLESS|MAT\s?KINH\s?CONG|2\s?MAT\s?KINH)\b|AS-?02\b/.test(sNoAcc)) {
+      if (/\b(BE\s?CA|HO\s?CA|FISH\s?TANK|PANO(RAMA|RAMIC)?|SEAMLESS|MAT\s?KINH\s?CONG|2\s?MAT\s?KINH|VO\s*CUC|IFRIT|AQUARIUS|VISION|OCEAN|XVIEW|C285|O11|NV5|NV7|H9)\b|AS-?02\b|\bTK-?[123]\b/i.test(sNoAcc)) {
         specs.isFishTank = true;
         specs.tags.push('Bể cá');
       } else {
