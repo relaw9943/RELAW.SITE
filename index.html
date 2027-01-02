@@ -1405,8 +1405,10 @@ body.rename-mode [data-rename-key]{
     <div class="quick-box">
       <label style="margin-top:0;color:#ffdbbb;font-weight:600">1 ô dán nhanh thông tin công ty</label>
       <textarea id="pasteCompany" rows="4" placeholder="Dán toàn bộ thông tin công ty (tên cty, địa chỉ, MST, người ký, chức vụ, SĐT, email) vào đây..."></textarea>
-      <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">
         <button type="button" class="sm pri" id="btnParseCompany">Chuyển vào các ô</button>
+        <button type="button" class="sm" id="btnLookupMst" title="Tra cứu &amp; tự cập nhật địa chỉ mới nhất từ Cục Thuế theo MST">🔍 Tra &amp; sửa theo MST</button>
+        <a id="linkMasothue" href="https://masothue.com/" target="_blank" rel="noopener" style="font-size:11.5px;color:#60a5fa;text-decoration:none" title="Mở đối chiếu trực tiếp trên masothue.com">masothue.com ↗</a>
         <span id="companyMsg" class="msg" style="margin:0"></span>
       </div>
     </div>
@@ -2435,6 +2437,67 @@ $$('input[name=doc]').forEach(r=>r.addEventListener('change',()=>{
 }));
 paper.addEventListener('input',()=>{ dirty=true; });
 
+async function lookupAndSyncBuyerByMst(mstRaw, fromParseBtn=false){
+  const mst=String(mstRaw||'').trim().replace(/[^0-9\-]/g,'');
+  const mEl=$('#companyMsg');
+  const linkEl=$('#linkMasothue');
+  if(!/^\d{10}(?:-\d{3})?$/.test(mst)){
+    if(!fromParseBtn && mEl){ mEl.textContent='MST không hợp lệ (cần 10 số hoặc 10 số-3 số).'; mEl.className='msg err'; }
+    return;
+  }
+  if(linkEl) linkEl.href=`https://masothue.com/Search/?q=${encodeURIComponent(mst)}&type=auto`;
+  if(mEl){ mEl.textContent=`⏳ Đang đối chiếu MST ${mst} với dữ liệu Cục Thuế...`; mEl.className='msg'; }
+  try{
+    const ctrl=new AbortController();
+    const tmr=setTimeout(()=>ctrl.abort(),8000);
+    const res=await fetch(`https://api.vietqr.io/v2/business/${encodeURIComponent(mst)}`,{signal:ctrl.signal});
+    clearTimeout(tmr);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const j=await res.json();
+    if(!j || j.code!=='00' || !j.data) throw new Error(j?.desc||'Không tìm thấy MST trên hệ thống thuế');
+    const d=j.data;
+    const normCmp=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'');
+    const changes=[];
+    if(d.name && (!S.buyer.name || normCmp(S.buyer.name)!==normCmp(d.name))){
+      const prevB=S.buyer.name;
+      if(!S.buyer.name){
+        S.buyer.name=d.name;
+        syncAutoNoIfNeeded(S.doc, S.date, prevB);
+        changes.push('Tên cty');
+      }
+    }
+    if(d.address){
+      const oldAddr=S.buyer.addr||'';
+      if(!oldAddr){
+        S.buyer.addr=d.address;
+        changes.push('Địa chỉ thuế');
+      }else if(normCmp(oldAddr)!==normCmp(d.address)){
+        S.buyer.addr=d.address;
+        changes.push('Tự sửa địa chỉ mới theo thuế');
+      }
+    }
+    if(!S.buyer.mst) S.buyer.mst=d.id||mst;
+    syncInputs(); dirty=false; update(); render(true);
+    if(mEl){
+      const stWarn=(d.status && !/dang\s*hoat\s*dong/i.test(normCmp(d.status))) ? ` ⚠️ (${d.status})` : '';
+      mEl.textContent=(changes.length ? `✓ Đã đối chiếu Cục Thuế (${mst}): ${changes.join(', ')}` : `✓ Địa chỉ khớp chuẩn Cục Thuế (${mst})`) + stWarn;
+      mEl.className=stWarn?'msg err':'msg';
+    }
+  }catch(err){
+    if(mEl){
+      mEl.textContent=`Chưa tra tự động được MST ${mst} (${err.message||err}) — bạn bấm link masothue.com ↗ để kiểm tra nhanh.`;
+      mEl.className='msg err';
+    }
+  }
+}
+
+if($('#btnLookupMst')){
+  $('#btnLookupMst').onclick=()=>{
+    const mst=S.buyer.mst || (parseCompanyText($('#pasteCompany').value||'').mst) || '';
+    lookupAndSyncBuyerByMst(mst, false);
+  };
+}
+
 $('#btnParseCompany').onclick=()=>{
   const txt=$('#pasteCompany').value.trim();
   const mEl=$('#companyMsg');
@@ -2455,6 +2518,7 @@ $('#btnParseCompany').onclick=()=>{
   render(true);
   if(filled.length){ mEl.textContent='Đã điền: '+filled.join(', '); mEl.className='msg'; }
   else { mEl.textContent='Chưa tách được trường rõ ràng, hãy kiểm tra lại.'; mEl.className='msg err'; }
+  if(S.buyer.mst) lookupAndSyncBuyerByMst(S.buyer.mst, true);
 };
 
 function fitNumInput(inp){
