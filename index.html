@@ -15169,12 +15169,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
         else warnings.push(`Khách yêu cầu chuẩn <b>${tierLabelAdv(rqPsu.psuTier)}</b> nhưng nguồn gợi ý là <b>${tierLabelAdv(psu.specs.psuTier)}</b> — kho chưa có mã đúng chuẩn.`);
       }
       okNotes.push(`Thông tin nguồn đang chọn: <b>${actualW || '?'}W</b>${psu.specs.brand ? ' • Hãng <b>' + esc(psu.specs.brand) + '</b>' : ''} • <b>${tierLabelAdv(psu.specs.psuTier)}</b>${psu.specs.modular ? ' • ' + psu.specs.modular : ''}${psu.specs.atx3 ? ' • ATX 3.x' : ''}.`);
-      if (caseIt) {
-        const isItxCase = caseIt.specs.form === 'ITX' || /\b(?:itx|sff)\b/i.test(caseIt.ma + ' ' + caseIt.ten);
+      if (pcCase) {
+        const isItxCase = pcCase.specs.form === 'ITX' || /\b(?:itx|sff)\b/i.test(pcCase.ma + ' ' + pcCase.ten);
         if (psu.specs.psuForm === 'SFX' && !isItxCase) {
-          warnings.push(`NGUỒN SFX / TGFX KHÔNG HỢP CASE LỚN: <b>${esc(psu.ma)}</b> là nguồn chuẩn nhỏ <b>SFX</b> dành cho case <b>ITX</b> (dây ngắn, khung nhỏ) — không phù hợp với case <b>${esc(caseIt.ma)}</b>, nên đổi sang nguồn chuẩn <b>ATX</b>.`);
+          warnings.push(`NGUỒN SFX / TGFX KHÔNG HỢP CASE LỚN: <b>${esc(psu.ma)}</b> là nguồn chuẩn nhỏ <b>SFX</b> dành cho case <b>ITX</b> (dây ngắn, khung nhỏ) — không phù hợp với case <b>${esc(pcCase.ma)}</b>, nên đổi sang nguồn chuẩn <b>ATX</b>.`);
         } else if (psu.specs.psuForm !== 'SFX' && isItxCase) {
-          warnings.push(`KIỂM TRA KÍCH THƯỚC NGUỒN ITX: Case <b>${esc(caseIt.ma)}</b> là case <b>ITX</b> nhỏ gọn — nên ưu tiên nguồn chuẩn <b>SFX / TGFX</b> để lắp vừa.`);
+          warnings.push(`KIỂM TRA KÍCH THƯỚC NGUỒN ITX: Case <b>${esc(pcCase.ma)}</b> là case <b>ITX</b> nhỏ gọn — nên ưu tiên nguồn chuẩn <b>SFX / TGFX</b> để lắp vừa.`);
         }
       }
     }
